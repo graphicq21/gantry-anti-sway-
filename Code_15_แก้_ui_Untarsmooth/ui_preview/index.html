@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Anti-Sway Crane System · ตัวอย่างหน้าตาใหม่ (Preview)</title>
+<!--
+  ไฟล์นี้ = ตัวอย่างหน้าตา (mockup) เท่านั้น ใช้ข้อมูลจำลองในเบราว์เซอร์ ไม่ได้ต่อกับบอร์ด ไม่ส่งคำสั่งใด ๆ
+  ตัวกราฟ (GC = zoom/pan/box/crosshair/sync/export) เขียนให้เอาไปใช้ต่อในตัวจริงได้ทันที
+-->
+<style>
+:root{
+  --bg:#191D35;--bg2:#222744;--card:#2B3157;--inset:#1F2443;
+  --line:rgba(170,179,208,.14);--line2:rgba(170,179,208,.08);
+  --blue:#527CFF;--purple:#7945FF;--cyan:#38BDF8;--green:#34D399;--orange:#FFAB4C;--red:#FF5065;
+  --tx:#F1F5FF;--tx2:#AAB3D0;--tx3:#7D87AC;
+  --sh-card:0 22px 44px -22px rgba(4,7,26,.9),0 2px 8px rgba(4,7,26,.35),inset 0 1px 0 rgba(255,255,255,.06);
+  --sh-btn:0 8px 16px -8px rgba(4,7,26,.85),inset 0 1px 0 rgba(255,255,255,.07);
+  --sh-in:inset 0 2px 7px rgba(4,7,26,.55),inset 0 -1px 0 rgba(255,255,255,.04);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --f-ui:"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI","Segoe UI",Tahoma,sans-serif;
+  --f-num:"IBM Plex Mono","JetBrains Mono",Consolas,"Cascadia Mono",monospace;
+  --side:252px;
+}
+*{box-sizing:border-box}
+html{scrollbar-color:rgba(110,149,255,.32) transparent;scrollbar-width:thin}
+body{margin:0;font:14px/1.55 var(--f-ui);color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1100px 640px at 108% -14%,rgba(121,69,255,.22),transparent 62%),radial-gradient(900px 560px at -14% 112%,rgba(56,189,248,.10),transparent 60%),radial-gradient(800px 420px at 45% 118%,rgba(82,124,255,.12),transparent 62%);background-attachment:fixed}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(110,149,255,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+button{font:inherit}
+/* ---------------- layout ---------------- */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh;transition:grid-template-columns .22s var(--ease)}
+.app.mini{--side:86px}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;padding:18px 14px 14px;background:linear-gradient(180deg,#1D2244 0%,#181C37 100%);border-right:1px solid var(--line2);z-index:40;overflow:hidden auto}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 6px 18px;margin-bottom:6px;border-bottom:1px solid var(--line2)}
+.logo{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(140deg,#7FA0FF 0%,#527CFF 45%,#7945FF 100%);box-shadow:0 10px 24px -8px rgba(82,124,255,.8),inset 0 1px 0 rgba(255,255,255,.35)}
+.logo .ic{color:#fff;width:26px;height:26px;stroke-width:1.9}
+.brand b{display:block;font-size:16px;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;color:var(--tx3);font-size:11.5px;white-space:nowrap}
+.nav-g{font-size:11px;font-weight:600;color:var(--tx3);letter-spacing:.12em;padding:14px 14px 6px;white-space:nowrap}
+.nav a{display:flex;align-items:center;gap:13px;padding:11px 13px;margin:2px 0;border-radius:14px;color:var(--tx2);text-decoration:none;font-size:14.5px;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:background .18s var(--ease),color .18s,border-color .18s,box-shadow .18s}
+.nav a:hover{background:rgba(82,124,255,.09);color:var(--tx)}
+.nav a.on{color:#fff;background:linear-gradient(90deg,rgba(82,124,255,.42),rgba(82,124,255,.12));border-color:rgba(120,155,255,.55);box-shadow:0 12px 26px -14px rgba(82,124,255,.95),inset 0 1px 0 rgba(255,255,255,.09)}
+.nav a .ic{width:21px;height:21px}
+.nav a .en{color:var(--tx3);font-size:11px;margin-left:auto}
+.nav a.on .en{color:#C9D6FF}
+.nav a .nb{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--orange);color:#1A1D33;font:700 11px/20px var(--f-num);text-align:center}
+.side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:8px}
+.side-foot .ver{font-size:11.5px;color:var(--tx3);padding:0 6px;white-space:nowrap}
+.app.mini .brand>div:last-child,.app.mini .nav a span,.app.mini .nav a .en,.app.mini .nav-g,.app.mini .side-foot .ver,.app.mini .side-foot .t{display:none}
+.app.mini .nav a{justify-content:center;padding:12px 0}
+.app.mini .brand{justify-content:center;padding-left:0;padding-right:0}
+.app.mini #btnCollapse .ic{transform:rotate(180deg)}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;min-height:74px;padding:12px 196px 12px 28px;background:rgba(25,29,53,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line2)}
+.ttl h1{margin:0;font-size:19px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.ttl p{margin:1px 0 0;color:var(--tx3);font-size:12.5px;white-space:nowrap}
+.ttl p b{color:var(--tx2);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center;justify-content:flex-end}
+.chip{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:12px;background:linear-gradient(180deg,#262C50,#21274A);border:1px solid var(--line2);color:var(--tx2);font-size:13px;box-shadow:var(--sh-btn);white-space:nowrap;cursor:default}
+.chip b{color:var(--tx);font-weight:600}
+.chip .ic{width:17px;height:17px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--tx3)}
+.dot.ok{background:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.16),0 0 10px rgba(52,211,153,.7)}
+.dot.warn{background:var(--orange);box-shadow:0 0 0 3px rgba(255,171,76,.16),0 0 10px rgba(255,171,76,.6)}
+.dot.bad{background:var(--red);box-shadow:0 0 0 3px rgba(255,80,101,.18),0 0 10px rgba(255,80,101,.7)}
+.dot.blue{background:var(--blue);box-shadow:0 0 0 3px rgba(82,124,255,.18),0 0 10px rgba(82,124,255,.7)}
+.dot.idle{background:#4B5378}
+.chip.as-on{border-color:rgba(82,124,255,.45);background:linear-gradient(180deg,rgba(82,124,255,.26),rgba(82,124,255,.10))}
+.chip.as-off{border-color:rgba(255,140,90,.4);background:linear-gradient(180deg,rgba(255,120,80,.20),rgba(255,120,80,.07))}
+.chip.lim{gap:10px}
+.lamp{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--tx3)}
+.lamp i{width:9px;height:9px;border-radius:50%;background:#3E4669;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.lamp.on{color:var(--red);font-weight:600}.lamp.on i{background:var(--red);box-shadow:0 0 0 3px rgba(255,80,101,.2),0 0 10px rgba(255,80,101,.8)}
+.pop{position:absolute;top:calc(100% + 10px);right:0;min-width:340px;padding:14px;border-radius:16px;background:#1B2042;border:1px solid var(--line);box-shadow:0 24px 50px -12px rgba(0,0,0,.6);display:none;flex-direction:column;gap:10px;white-space:normal;z-index:60}
+.chip:hover .pop,.chip:focus-within .pop{display:flex}
+.pop .pr{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--tx2)}
+.pop .pr .dot{margin-top:6px}
+.pop .pr b{color:var(--tx)}
+.btn.btn-menu{display:none}
+#stopFab{position:fixed;top:15px;right:24px;z-index:1000;height:46px;padding:0 24px 0 20px;border-radius:15px;border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,#FF6C7E 0%,#F0435A 55%,#D9334B 100%);color:#fff;font:700 15.5px var(--f-ui);letter-spacing:.08em;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 12px 28px -8px rgba(255,80,101,.85),0 0 0 4px rgba(255,80,101,.12),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .15s var(--ease),box-shadow .18s,filter .18s}
+#stopFab:hover{filter:brightness(1.07);box-shadow:0 16px 32px -8px rgba(255,80,101,.95),0 0 0 6px rgba(255,80,101,.16),inset 0 1px 0 rgba(255,255,255,.4)}
+#stopFab:active{transform:translateY(1px) scale(.97)}
+#stopFab .ic{width:18px;height:18px}
+#stopFab small{font:500 11px var(--f-ui);opacity:.75;letter-spacing:0}
+.content{padding:24px 28px 40px;display:flex;flex-direction:column;gap:20px;min-width:0}
+.page{display:none;flex-direction:column;gap:20px;min-width:0;animation:pg .22s var(--ease)}
+.page.on{display:flex}
+@keyframes pg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ---------------- cards ---------------- */
+.card{position:relative;min-width:0;padding:20px 22px;border-radius:22px;background:linear-gradient(180deg,#30376A 0%,var(--card) 34%,#282E53 100%);border:1px solid rgba(255,255,255,.06);box-shadow:var(--sh-card)}
+.card-h{display:flex;align-items:center;gap:12px;margin:0 0 16px;flex-wrap:wrap}
+.card-h .hi{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--ac,var(--blue));background:color-mix(in srgb,var(--ac,var(--blue)) 15%,transparent);border:1px solid color-mix(in srgb,var(--ac,var(--blue)) 30%,transparent)}
+.card-h h2{font-size:16px;font-weight:600;margin:0;line-height:1.3}
+.card-h .sub{display:block;color:var(--tx3);font-size:12.5px;font-weight:400}
+.card-h .sp{flex:1}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.f4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+.sec{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--tx3);margin:18px 0 10px;display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line2)}
+.sec .n{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;background:rgba(82,124,255,.18);color:#AFC3FF;font:700 11px var(--f-num)}
+/* ---------------- KPI ---------------- */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.kpi{--ac:var(--blue);position:relative;min-width:0;padding:14px 14px 14px;border-radius:22px;background:linear-gradient(180deg,#30376A,var(--card) 40%,#282E53);border:1px solid rgba(255,255,255,.06);box-shadow:var(--sh-card)}
+.kpi .kh{display:flex;align-items:center;gap:9px;color:var(--tx2);font-size:13px;white-space:nowrap;overflow:hidden}
+.kpi .ki{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 15%,transparent);border:1px solid color-mix(in srgb,var(--ac) 32%,transparent)}
+.kpi .ki .ic{width:17px;height:17px}
+.kpi .kin{margin-top:11px;padding:12px 13px 11px;border-radius:15px;background:linear-gradient(140deg,color-mix(in srgb,var(--ac) 36%,#232A52) 0%,#232A52 64%);border:1px solid color-mix(in srgb,var(--ac) 28%,rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 22px -16px color-mix(in srgb,var(--ac) 90%,transparent)}
+.kpi .kv{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:clamp(21px,1.55vw,30px);font-weight:600;line-height:1.15;letter-spacing:-.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kv small{font-size:14px;color:var(--tx2);margin-left:3px;font-weight:500;letter-spacing:0}
+.kpi .kv.txt{font-family:var(--f-ui);font-size:clamp(15px,1.1vw,19px);letter-spacing:0;line-height:1.15;padding:.2em 0}
+.kpi .kf{margin-top:5px;font-size:11.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.c-blue{--ac:var(--blue)}.kpi.c-orange{--ac:var(--orange)}.kpi.c-purple{--ac:var(--purple)}.kpi.c-green{--ac:var(--green)}.kpi.c-cyan{--ac:var(--cyan)}.kpi.c-red{--ac:var(--red)}
+/* ---------------- buttons / inputs ---------------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#384173,#2D3462);color:var(--tx);font:500 14px var(--f-ui);cursor:pointer;box-shadow:var(--sh-btn);white-space:nowrap;transition:transform .15s var(--ease),box-shadow .18s,border-color .18s,filter .18s,background .18s}
+.btn:hover{border-color:rgba(120,155,255,.55);filter:brightness(1.08)}
+.btn:active{transform:translateY(1px);box-shadow:inset 0 2px 7px rgba(4,7,26,.6)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none;transform:none;box-shadow:none;border-color:rgba(255,255,255,.05)}
+.btn .ic{width:18px;height:18px}
+.btn small{display:block;font-size:11.5px;font-weight:400;opacity:.78}
+.btn.col{flex-direction:column;gap:0;height:auto;padding:9px 14px;line-height:1.35}
+.btn.pri{background:linear-gradient(180deg,#7397FF,#527CFF 55%,#4767E6);border-color:rgba(255,255,255,.18);color:#fff;font-weight:600;box-shadow:0 12px 24px -12px rgba(82,124,255,.95),inset 0 1px 0 rgba(255,255,255,.32)}
+.btn.go{background:linear-gradient(180deg,#4FE3AE,#34D399 50%,#22B47F);border-color:rgba(255,255,255,.2);color:#06281C;font-weight:700;box-shadow:0 12px 24px -12px rgba(52,211,153,.9),inset 0 1px 0 rgba(255,255,255,.4)}
+.btn.wave{background:linear-gradient(180deg,rgba(56,189,248,.30),rgba(56,189,248,.14));border-color:rgba(56,189,248,.45);color:#D3F0FF}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.danger{color:#FF8C9A;border-color:rgba(255,80,101,.4);background:rgba(255,80,101,.07);box-shadow:none}
+.btn.danger:hover{background:rgba(255,80,101,.14)}
+.btn.sm{height:32px;padding:0 11px;font-size:13px;border-radius:10px}
+.btn.big{height:56px;font-size:16px;border-radius:16px}
+.btn.blk{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row>.grow{flex:1}
+.seg{display:flex;padding:4px;gap:4px;border-radius:14px;background:var(--inset);box-shadow:var(--sh-in)}
+.seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--tx2);font:500 13.5px var(--f-ui);cursor:pointer;white-space:nowrap;transition:background .18s var(--ease),color .18s,box-shadow .18s}
+.seg button:hover{color:var(--tx)}
+.seg button:disabled{opacity:.32;cursor:not-allowed}
+.seg button.on{background:linear-gradient(180deg,#3E4880,#333B6C);color:#fff;border-color:rgba(255,255,255,.08);box-shadow:var(--sh-btn)}
+.seg.mode button{flex-direction:column;gap:0;padding:10px 10px;line-height:1.35;font-weight:600}
+.seg.mode button small{font-weight:400;font-size:11.5px;opacity:.75}
+.seg.mode button[data-mode="1"].on{background:linear-gradient(180deg,#6A8DFF,#4C6FEA);box-shadow:0 10px 22px -10px rgba(82,124,255,.95),inset 0 1px 0 rgba(255,255,255,.3)}
+.seg.mode button[data-mode="0"].on{background:linear-gradient(180deg,#FF8A66,#E8663F);box-shadow:0 10px 22px -10px rgba(255,120,80,.9),inset 0 1px 0 rgba(255,255,255,.3)}
+.seg.v{flex-direction:column}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--tx2);min-width:0}
+.fld .lb{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.in{position:relative;display:flex;align-items:center}
+.in .u{position:absolute;right:12px;color:var(--tx3);font-size:12px;pointer-events:none;font-family:var(--f-num)}
+input,select{width:100%;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.06);background:var(--inset);box-shadow:var(--sh-in);color:var(--tx);font:500 14px var(--f-ui);padding:0 12px;min-width:0;transition:border-color .18s,box-shadow .18s}
+input[type=number]{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.in input{padding-right:58px}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23AAB3D0' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select option{background:#1F2443;color:var(--tx)}
+input:focus,select:focus{outline:none;border-color:rgba(120,155,255,.75);box-shadow:var(--sh-in),0 0 0 3px rgba(82,124,255,.22)}
+input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
+.chk{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--tx);cursor:pointer;user-select:none}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--blue);box-shadow:none;cursor:pointer}
+.info{width:17px;height:17px;flex:none;border-radius:50%;display:inline-grid;place-items:center;font:700 10.5px var(--f-num);color:var(--tx2);background:rgba(170,179,208,.14);border:1px solid rgba(170,179,208,.2);cursor:help}
+.info:hover{background:rgba(82,124,255,.3);color:#fff}
+.hint{font-size:12.5px;color:var(--tx3);margin:10px 0 0;line-height:1.6}
+.hint b{color:var(--tx2)}.hint b.ok,.ok-t{color:var(--green)}.hint b.bad,.bad-t{color:#FF8C9A}
+.panel{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(82,124,255,.07);border:1px solid rgba(82,124,255,.18);font-size:12.5px;color:var(--tx2);line-height:1.65}
+.panel b{color:var(--tx)}
+.panel.cy{background:rgba(56,189,248,.07);border-color:rgba(56,189,248,.2)}
+details.how{margin-top:12px;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid var(--line2)}
+details.how summary{cursor:pointer;padding:10px 14px;font-size:12.5px;color:var(--tx2);list-style:none;display:flex;align-items:center;gap:8px}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--tx3);border-bottom:2px solid var(--tx3);transform:rotate(-45deg);transition:transform .18s}
+details.how[open] summary::before{transform:rotate(45deg)}
+details.how p{margin:0;padding:0 14px 12px;font-size:12.5px;color:var(--tx3);line-height:1.7}
+/* alerts */
+.alerts{display:contents}
+.alert{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;font-size:13.5px;border:1px solid}
+.alert.warn{background:rgba(255,171,76,.10);border-color:rgba(255,171,76,.35);color:#FFE1BD}
+.alert.bad{background:linear-gradient(90deg,rgba(255,80,101,.28),rgba(255,80,101,.12));border-color:rgba(255,80,101,.55);color:#fff;font-weight:600}
+.alert .ic{width:20px;height:20px;flex:none}
+.alert .sp{flex:1}
+/* ---------------- chart ---------------- */
+.dash{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:20px;align-items:start}
+.chart-card{display:flex;flex-direction:column}
+.tb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;border-radius:15px;background:var(--inset);box-shadow:var(--sh-in)}
+.tb .g{display:flex;gap:3px;align-items:center;padding-right:7px;margin-right:3px;border-right:1px solid var(--line2)}
+.tb .g:last-child{border-right:0;margin-right:0}
+.tb .sp{flex:1}
+.tbb{height:34px;min-width:34px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--tx2);display:inline-flex;align-items:center;justify-content:center;gap:7px;font:500 13px var(--f-ui);cursor:pointer;white-space:nowrap;transition:background .16s,color .16s,box-shadow .16s}
+.tbb:hover{background:rgba(255,255,255,.06);color:var(--tx)}
+.tbb:active{transform:translateY(1px)}
+.tbb:disabled{opacity:.35;cursor:not-allowed}
+.tbb .ic{width:17px;height:17px}
+.tbb.on{background:linear-gradient(180deg,#3E4880,#333B6C);color:#fff;border-color:rgba(120,155,255,.4);box-shadow:var(--sh-btn)}
+.tbb .ld{width:8px;height:8px;border-radius:50%;background:#59607F}
+.tbb.live.on .ld{background:var(--red);box-shadow:0 0 0 3px rgba(255,80,101,.2);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,80,101,0)}}
+.rv{display:none;align-items:center;gap:10px;margin-top:10px;padding:8px 8px 8px 14px;border-radius:13px;background:rgba(255,171,76,.10);border:1px solid rgba(255,171,76,.32);color:#FFDDB5;font-size:12.5px}
+.rv.on{display:flex}
+.rv .sp{flex:1}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px;align-items:center}
+.lg .lt{font-size:12.5px;color:var(--tx2);font-weight:600;margin-right:6px}
+.lg button{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.025);color:var(--tx2);font:400 12.5px var(--f-ui);cursor:pointer;transition:opacity .16s,background .16s}
+.lg button:hover{background:rgba(255,255,255,.06)}
+.lg button i{width:16px;height:0;border-top:3px solid;border-radius:2px}
+.lg button i.d{border-top-style:dashed;border-top-width:2px}
+.lg button i.b{height:10px;border:1px dashed;border-radius:3px;opacity:.9}
+.lg button.off{opacity:.38}
+.lg button.off span{text-decoration:line-through}
+.plot{position:relative;border-radius:16px;background:linear-gradient(180deg,rgba(20,24,50,.75),rgba(24,28,56,.6));box-shadow:var(--sh-in);overflow:hidden}
+.plot canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.plot.pan canvas{cursor:grab}.plot.dragging canvas{cursor:grabbing}
+.plot-th{height:310px}.plot-x{height:178px}.plot-cmp{height:340px}
+.tip{position:absolute;z-index:5;pointer-events:none;display:none;min-width:200px;padding:10px 12px;border-radius:13px;background:rgba(13,16,36,.94);border:1px solid rgba(120,155,255,.35);box-shadow:0 16px 34px rgba(0,0,0,.5);font-size:12.5px;backdrop-filter:blur(6px)}
+.tip .tt{font-family:var(--f-num);color:var(--tx);font-weight:600;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line2)}
+.tip .r{display:flex;align-items:center;gap:8px;line-height:1.75}
+.tip .r i{width:10px;height:3px;border-radius:2px;flex:none}
+.tip .r span{color:var(--tx2)}
+.tip .r b{margin-left:auto;font-family:var(--f-num);font-weight:600;color:var(--tx);padding-left:14px;white-space:nowrap}
+.chart-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--tx3)}
+.chart-foot .sp{flex:1}
+.chart-card.max{position:fixed;inset:10px;z-index:900;overflow:auto;padding:18px 22px}
+.chart-card.max .card-h{padding-right:200px}
+.chart-card.max .plot-th{height:calc(58vh - 70px)}
+.chart-card.max .plot-x{height:calc(32vh - 50px)}
+.chart-card.max .plot-cmp{height:calc(100vh - 230px)}
+body.has-max{overflow:hidden}
+.scrim{position:fixed;inset:0;z-index:890;background:rgba(10,12,28,.7);backdrop-filter:blur(4px);display:none}
+body.has-max .scrim{display:block}
+/* ---------------- dashboard side ---------------- */
+.side-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.kv-list{display:flex;flex-direction:column;gap:2px}
+.kv-list .r{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:13px}
+.kv-list .r:last-child{border-bottom:0}
+.kv-list .r span{color:var(--tx3)}
+.kv-list .r b{margin-left:auto;font-weight:500;text-align:right}
+.legs{display:flex;gap:4px;margin-top:6px}
+.legs i{flex:1;height:7px;border-radius:4px;background:#363E6B}
+.legs i.done{background:linear-gradient(90deg,#527CFF,#7945FF)}
+.legs i.cur{background:linear-gradient(90deg,#38BDF8,#527CFF);box-shadow:0 0 10px rgba(56,189,248,.7)}
+.jog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.jog .btn{padding:0;height:38px;font-family:var(--f-num);font-size:13px}
+.jog .btn.neg{color:#FFC6A3}.jog .btn.pos{color:#BFD0FF}
+/* ---------------- control page ---------------- */
+.rail{margin-top:6px}
+.rail-t{position:relative;height:66px;border-radius:16px;background:var(--inset);box-shadow:var(--sh-in);overflow:hidden}
+.rail-t .zone{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(82,124,255,.10) 0 8px,rgba(82,124,255,.04) 8px 16px);border-left:1px dashed rgba(120,155,255,.5);border-right:1px dashed rgba(120,155,255,.5)}
+.rail-t .bar{position:absolute;left:14px;right:14px;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#3A4370}
+.rail-t .car{position:absolute;top:14px;width:46px;height:38px;margin-left:-23px;border-radius:11px;background:linear-gradient(180deg,#7397FF,#4C6FEA);box-shadow:0 8px 18px -6px rgba(82,124,255,.9),inset 0 1px 0 rgba(255,255,255,.35);transition:left .12s linear}
+.rail-t .car::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;margin-left:-1px;background:rgba(241,245,255,.5)}
+.rail-t .sw{position:absolute;top:10px;bottom:10px;width:8px;border-radius:4px;background:#3E4669}
+.rail-t .sw.on{background:var(--red);box-shadow:0 0 14px rgba(255,80,101,.9)}
+.rail-s{display:flex;justify-content:space-between;margin-top:8px;font:12px var(--f-num);color:var(--tx3)}
+.stat{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:15px;background:var(--inset);box-shadow:var(--sh-in);min-width:0}
+.stat span{font-size:12px;color:var(--tx3);white-space:nowrap}
+.stat b{font:600 20px var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b small{font-size:12px;color:var(--tx2);font-weight:500;margin-left:3px}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.flag{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:var(--inset);box-shadow:var(--sh-in);font-size:13px}
+.flag .sp{flex:1}
+/* ---------------- tables ---------------- */
+.tw{overflow:auto;border-radius:16px;background:var(--inset);box-shadow:var(--sh-in);max-height:560px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+thead th{position:sticky;background:#262C51;color:var(--tx2);font-weight:500;text-align:right;padding:9px 12px;white-space:nowrap;z-index:2;border-bottom:1px solid var(--line)}
+thead tr.g th{top:0;height:30px;font-size:11.5px;font-weight:600;letter-spacing:.04em;color:var(--tx3);text-align:center;padding:5px 8px;border-bottom:1px solid var(--line2);background:#232948}
+thead tr.g th.gb{border-left:1px solid var(--line2)}
+thead tr.c th{top:30px}
+table.one thead tr.c th{top:0}
+thead th small{display:block;font-size:11px;color:var(--tx3);font-weight:400;font-family:var(--f-num)}
+thead th.so{cursor:pointer}thead th.so:hover{color:var(--tx)}
+thead th .ar{display:inline-block;margin-left:4px;opacity:.35;font-size:10px}
+thead th.asc .ar,thead th.desc .ar{opacity:1;color:#9DB4FF}
+tbody td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap;font-family:var(--f-num);font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:rgba(82,124,255,.07)}
+td.l,th.l{text-align:left}
+td.l{font-family:var(--f-ui)}
+td.gb,th.gb{border-left:1px solid var(--line2)}
+td.good{color:var(--green);font-weight:600}
+td.mu{color:var(--tx3)}
+.bdg{display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;border-radius:7px;font:500 12px var(--f-ui);border:1px solid;white-space:nowrap;vertical-align:middle}
+.bdg+.bdg{margin-left:4px}
+.bdg.on{color:#A9BEFF;background:rgba(82,124,255,.15);border-color:rgba(82,124,255,.38)}
+.bdg.off{color:#FFB69A;background:rgba(255,120,80,.13);border-color:rgba(255,120,80,.34)}
+.bdg.k{color:var(--tx2);background:rgba(170,179,208,.08);border-color:rgba(170,179,208,.2)}
+.bdg.cy{color:#A6E3FF;background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.32)}
+.bdg.ok{color:#8EF0C8;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.32)}
+.bdg.wr{color:#FFD29E;background:rgba(255,171,76,.12);border-color:rgba(255,171,76,.32)}
+.bdg.bd{color:#FF9FAB;background:rgba(255,80,101,.13);border-color:rgba(255,80,101,.36)}
+.bdg.mu{color:var(--tx3);background:transparent;border-color:var(--line2)}
+.ratio{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:8px;background:rgba(52,211,153,.14);color:#8EF0C8;font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.filters .srch{position:relative;flex:1;min-width:180px;max-width:300px}
+.filters .srch .ic{position:absolute;left:12px;top:11px;width:18px;height:18px;color:var(--tx3)}
+.filters .srch input{padding-left:38px}
+.filters select{width:auto;min-width:118px}
+.filters .vr{width:1px;height:28px;background:var(--line);margin:0 4px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.cnt{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:7px;background:rgba(255,255,255,.08);font:600 11px var(--f-num);color:var(--tx2)}
+.empty{padding:28px;text-align:center;color:var(--tx3);font-size:13px}
+/* logs */
+.logbox{height:calc(100vh - 290px);min-height:320px;overflow:auto;border-radius:16px;background:#151935;box-shadow:var(--sh-in);padding:8px 0;font:12.5px/1.6 var(--f-num)}
+.logbox .lr{display:grid;grid-template-columns:86px 44px 1fr;gap:10px;padding:5px 16px;border-left:3px solid transparent}
+.logbox .lr:hover{background:rgba(255,255,255,.03)}
+.logbox .lr .tm{color:var(--tx3)}
+.logbox .lr .sr{font-family:var(--f-ui);font-size:11px;font-weight:600;height:20px;line-height:18px;text-align:center;border-radius:6px;border:1px solid var(--line);color:var(--tx2)}
+.logbox .lr .tx{font-family:var(--f-ui);color:var(--tx);white-space:pre-wrap}
+.logbox .lr.l1{border-left-color:var(--orange)}.logbox .lr.l1 .tx{color:#FFD9AE}
+.logbox .lr.l2{border-left-color:var(--red);background:rgba(255,80,101,.05)}.logbox .lr.l2 .tx{color:#FFA4B0}
+/* modal */
+.modal{position:fixed;inset:0;z-index:950;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(9,11,26,.72);backdrop-filter:blur(6px)}
+.modal.on{display:flex;animation:pg .2s var(--ease)}
+.mbox{width:min(1040px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:24px;background:linear-gradient(180deg,#30376A,#272D52);border:1px solid rgba(255,255,255,.08);box-shadow:0 40px 80px -20px rgba(0,0,0,.7)}
+.mh{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line2)}
+.mh h3{margin:0;font-size:17px}
+.mh .sp{flex:1}
+.mb{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:22px;padding:20px 22px}
+.og{margin-bottom:16px}
+.og .ol{font-size:12.5px;color:var(--tx2);margin-bottom:7px;font-weight:500}
+.og .seg button{font-size:13px}
+.pvw{border-radius:16px;background:repeating-conic-gradient(#2A3054 0 25%,#232846 0 50%) 0 0/18px 18px;box-shadow:var(--sh-in);overflow:hidden;display:grid;place-items:center;aspect-ratio:16/9}
+.pvw canvas{width:100%;height:100%;display:block;object-fit:contain}
+.fn{margin-top:10px;font:12.5px var(--f-num);color:var(--tx2);word-break:break-all}
+.mf{display:flex;align-items:center;gap:10px;padding:16px 22px;border-top:1px solid var(--line2)}
+.mf .sp{flex:1}
+/* misc */
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:1100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:560px}
+#toast div{padding:11px 16px;border-radius:13px;background:rgba(15,18,40,.95);border:1px solid var(--line);color:var(--tx);font-size:13px;box-shadow:0 14px 30px rgba(0,0,0,.45);animation:pg .2s var(--ease)}
+#tipFloat{position:fixed;z-index:1200;max-width:300px;padding:10px 12px;border-radius:12px;background:#10132B;border:1px solid var(--line);color:var(--tx);font:400 12.5px/1.6 var(--f-ui);box-shadow:0 16px 36px rgba(0,0,0,.5);pointer-events:none;display:none}
+.ribbon{position:fixed;left:16px;bottom:14px;z-index:1050;padding:6px 14px;border-radius:12px;background:linear-gradient(90deg,#7945FF,#527CFF);color:#fff;font-size:12px;font-weight:600;box-shadow:0 8px 20px -6px rgba(121,69,255,.8);pointer-events:none;white-space:nowrap}
+.mini-note{font-size:11.5px;color:var(--tx3)}
+/* ---------------- responsive ---------------- */
+@media (max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1280px){.dash{grid-template-columns:minmax(0,1fr)}.side-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}.top .ttl p{display:none}}
+@media (max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;left:0;top:0;width:264px;transform:translateX(-102%);transition:transform .22s var(--ease);box-shadow:30px 0 60px rgba(0,0,0,.5)}.app.drawer .side{transform:none}.btn.btn-menu{display:inline-flex}.app.mini .side{--side:264px}.grid-2{grid-template-columns:minmax(0,1fr)}.mb{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.ribbon{left:0;right:0;bottom:auto;top:0;border-radius:0;text-align:center;font-size:10.5px;white-space:normal;padding:3px 8px}.content{padding:16px 14px 90px}.top{padding:10px 14px;min-height:64px}.chips .chip.hide-sm{display:none}#stopFab{top:auto;bottom:16px;right:16px;height:58px;border-radius:18px;font-size:17px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.side-col{grid-template-columns:minmax(0,1fr)}.grid-3,.f3,.f4{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.plot-th{height:250px}.plot-x{height:150px}.card{padding:16px;border-radius:18px}.kpi .kv{font-size:24px}.chart-card.max .card-h{padding-right:0}}
+</style>
+</head>
+<body>
+<!-- ============ ชุดไอคอน (เส้นเดียวกันทั้งระบบ แทนอีโมจิ) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-crane" viewBox="0 0 24 24"><path d="M2 5h20M5 5v15M2.5 20h5"/><rect x="11" y="3" width="7" height="4" rx="1"/><path d="M14.5 7v7.5"/><circle cx="14.5" cy="17.3" r="2.5"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></symbol>
+<symbol id="i-ctrl" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.6 18.3A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.7L14 9.5V3"/><path d="M7.4 15h9.2"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 9c2.5-3 4.5-3 7 0s4.5 3 7 0 4.5-3 6 0M2 16c2.5-3 4.5-3 7 0s4.5 3 7 0 4.5-3 6 0"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+<symbol id="i-zin" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5M11 8v6M8 11h6"/></symbol>
+<symbol id="i-zout" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5M8 11h6"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+<symbol id="i-yax" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-min" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+<symbol id="i-angle" viewBox="0 0 24 24"><path d="M4 20h16M4 20 15 5"/><path d="M10.5 20a6.5 6.5 0 0 0-2.2-4.9"/></symbol>
+<symbol id="i-amp" viewBox="0 0 24 24"><path d="M2 12h3l3-7 4 14 3-10 2 3h5"/></symbol>
+<symbol id="i-swy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M7 8l5 4 5-4"/></symbol>
+<symbol id="i-pos" viewBox="0 0 24 24"><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.5 18a9 9 0 1 1 17 0"/><path d="m12 14 4.5-4.5"/><circle cx="12" cy="14" r="1.3"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 15.9a5 5 0 0 1 7 0"/><path d="M12 19.5h.01" stroke-width="2.8"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-rail" viewBox="0 0 24 24"><path d="M3 17h18M5 17V10M19 17V10"/><circle cx="5" cy="7.5" r="2"/><circle cx="19" cy="7.5" r="2"/></symbol>
+<symbol id="i-chevl" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M8 3v5h7M8 21v-7h8v7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-weight" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M6.5 8h11l2.5 12H4z"/></symbol>
+<symbol id="i-motor" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 12h5M8 10v4M11 10v4"/></symbol>
+<symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 7V4H6l6 8-6 8h12v-3"/></symbol>
+</defs></svg>
+
+<div class="ribbon">ตัวอย่างหน้าตาใหม่ · ข้อมูลในหน้านี้เป็นข้อมูลจำลอง ยังไม่ได้ต่อบอร์ด · ปุ่มไม่ส่งคำสั่งจริง</div>
+
+<div class="app" id="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side">
+    <div class="brand"><div class="logo"><svg class="ic"><use href="#i-crane"/></svg></div><div><b>Anti-Sway Lab</b><small>ESP32 × MPU6050 × TB6600</small></div></div>
+    <nav class="nav">
+      <div class="nav-g">ภาพรวม</div>
+      <a data-page="dash" class="on"><svg class="ic"><use href="#i-dash"/></svg><span>Dashboard</span><em class="en"></em></a>
+      <div class="nav-g">ปฏิบัติการ</div>
+      <a data-page="ctrl"><svg class="ic"><use href="#i-ctrl"/></svg><span>ควบคุมเครื่อง</span><em class="en">Control</em></a>
+      <a data-page="exp"><svg class="ic"><use href="#i-flask"/></svg><span>การทดลอง</span><em class="en">Experiment</em></a>
+      <div class="nav-g">ข้อมูล</div>
+      <a data-page="ana"><svg class="ic"><use href="#i-chart"/></svg><span>วิเคราะห์ผล</span><em class="en">Analysis</em></a>
+      <a data-page="log"><svg class="ic"><use href="#i-term"/></svg><span>ข้อความระบบ</span><b class="nb" id="nbLog">2</b></a>
+      <div class="nav-g">ระบบ</div>
+      <a data-page="set"><svg class="ic"><use href="#i-gear"/></svg><span>ตั้งค่าระบบ</span><em class="en">Settings</em></a>
+    </nav>
+    <div class="side-foot">
+      <div class="ver">Code_15 · protocol v12 (เดิม)</div>
+      <button class="btn ghost sm" id="btnCollapse" title="ย่อ/ขยายเมนู"><svg class="ic"><use href="#i-chevl"/></svg><span class="t">ย่อเมนู</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <!-- ================= HEADER ================= -->
+    <header class="top">
+      <button class="btn sm btn-menu" id="btnMenu" title="เมนู"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="ttl"><h1>Anti-Sway Crane System</h1><p><b id="pgTitle">Dashboard</b> · <span id="pgSub">ภาพรวมระบบ · ข้อมูลสด</span></p></div>
+      <div class="chips">
+        <div class="chip" tabindex="0" title="">
+          <span class="dot ok" id="dConn"></span><span>เชื่อมต่อ</span><b>ปกติ</b>
+          <div class="pop">
+            <div class="pr"><span class="dot ok"></span><div><b>เว็บ</b> เชื่อมต่อ · ตอบ 58 ms<br><span class="mini-note">(#pWeb เดิม)</span></div></div>
+            <div class="pr"><span class="dot ok"></span><div><b>Board1</b> ออนไลน์ · 192.168.1.98</div></div>
+            <div class="pr"><span class="dot ok"></span><div><b>สัญญาณ</b> หาย 0.0% · B1 −52 dBm</div></div>
+            <div class="pr"><span class="dot ok"></span><div><b>Wi-Fi</b> เราเตอร์ · B2 192.168.1.99 −58 dBm</div></div>
+            <div class="mini-note">ข้อความชุดเดียวกับ 4 ป้ายเดิม แค่ย้ายมารวมไว้ที่นี่ · จุดสีบนป้าย = ตัวที่แย่สุด</div>
+          </div>
+        </div>
+        <div class="chip hide-sm"><svg class="ic"><use href="#i-pulse"/></svg><span>สถานะ</span><b id="hSt">ว่าง</b></div>
+        <div class="chip as-on" id="hAs"><svg class="ic"><use href="#i-shield"/></svg><span>Anti-Sway</span><b id="hAsT">เปิด</b></div>
+        <div class="chip lim hide-sm"><span class="lamp" id="hHome"><i></i>HOME</span><span class="lamp" id="hEnd"><i></i>END</span></div>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="alerts">
+        <div class="alert bad" id="limAlert" style="display:none"><svg class="ic"><use href="#i-warn"/></svg><span id="limTxt">ชนลิมิต HOME — รถหยุดแล้ว</span><span class="sp"></span><button class="btn sm" style="background:#fff;color:#D9334B;font-weight:700">กลับจุดเริ่มต้น (Back to origin)</button></div>
+        <div class="alert warn" id="warnbar" style="display:none"></div>
+      </div>
+
+      <!-- ===================== 1. DASHBOARD ===================== -->
+      <section class="page on" data-page="dash">
+        <div class="kpis">
+          <div class="kpi c-blue"><div class="kh"><span class="ki"><svg class="ic"><use href="#i-angle"/></svg></span>มุมแกว่ง θ</div><div class="kin"><div class="kv" id="tTh">–</div><div class="kf">แกว่งตามราง (แกน X)</div></div></div>
+          <div class="kpi c-orange"><div class="kh"><span class="ki"><svg class="ic"><use href="#i-amp"/></svg></span>แอมพลิจูด</div><div class="kin"><div class="kv" id="tAmp">–</div><div class="kf">มุมแกว่งสูงสุดตอนนี้</div></div></div>
+          <div class="kpi c-purple" data-tip="แกว่งขวางราง (แกน Y): รถวิ่งแกน X อย่างเดียว ดันลูกตุ้มไปทางขวางรางไม่ได้ → คุมส่วนนี้ไม่ได้ วัดมาโชว์ให้เห็นเฉย ๆ"><div class="kh"><span class="ki"><svg class="ic"><use href="#i-swy"/></svg></span>ขวางราง (Y)</div><div class="kin"><div class="kv" id="tAmpY">–</div><div class="kf">รถคุมแกนนี้ไม่ได้</div></div></div>
+          <div class="kpi c-green"><div class="kh"><span class="ki"><svg class="ic"><use href="#i-pos"/></svg></span>ตำแหน่ง x</div><div class="kin"><div class="kv" id="tX">–</div><div class="kf">นับจากจุดศูนย์ (HOME)</div></div></div>
+          <div class="kpi c-cyan"><div class="kh"><span class="ki"><svg class="ic"><use href="#i-gauge"/></svg></span>ความเร็ว v</div><div class="kin"><div class="kv" id="tV">–</div><div class="kf" id="tVf">ความเร็วรถตอนนี้</div></div></div>
+          <div class="kpi c-green" id="kSt"><div class="kh"><span class="ki"><svg class="ic"><use href="#i-pulse"/></svg></span>สถานะระบบ</div><div class="kin"><div class="kv txt" id="tSt">–</div><div class="kf" id="tStf">Board1 ออนไลน์</div></div></div>
+        </div>
+
+        <div class="dash">
+          <div class="card chart-card" id="mainCard">
+            <div class="card-h">
+              <span class="hi"><svg class="ic"><use href="#i-chart"/></svg></span>
+              <div><h2>กราฟการแกว่งและตำแหน่งรถ</h2><span class="sub" id="mainSub">ข้อมูลสด · 50 จุด/วินาที · แกนเวลาเดียวกันทั้ง 2 กราฟ</span></div>
+              <span class="sp"></span>
+              <div class="seg" style="min-width:230px"><button id="vLive" class="on">ข้อมูลสด</button><button id="vRun">รอบล่าสุด</button></div>
+            </div>
+            <div class="tb" id="tbMain">
+              <div class="g"><button class="tbb live on" data-act="live" data-tip="ดูข้อมูลสด กราฟเลื่อนตามข้อมูลล่าสุดเอง"><i class="ld"></i>Live</button></div>
+              <div class="g"><button class="tbb on" data-tool="pan" data-tip="ลากกราฟซ้าย-ขวาเพื่อเลื่อนดูย้อนหลัง · ล้อเมาส์ = ซูมแกนเวลา · Shift+ล้อเมาส์ = ซูมแกน Y"><svg class="ic"><use href="#i-move"/></svg>Pan</button><button class="tbb" data-tool="box" data-tip="ลากคลุมพื้นที่ที่อยากขยาย"><svg class="ic"><use href="#i-box"/></svg>Box Zoom</button><button class="tbb" data-act="pany" data-tip="แกน Y: เปิดแล้วลากขึ้น-ลงเลื่อนแกน Y ได้ด้วย"><svg class="ic"><use href="#i-yax"/></svg></button></div>
+              <div class="g"><button class="tbb" data-act="zin" data-tip="ซูมเข้า"><svg class="ic"><use href="#i-zin"/></svg></button><button class="tbb" data-act="zout" data-tip="ซูมออก"><svg class="ic"><use href="#i-zout"/></svg></button><button class="tbb" data-act="reset" data-tip="Reset: คืนมุมมองเริ่มต้น (ดับเบิลคลิกบนกราฟก็ได้)"><svg class="ic"><use href="#i-reset"/></svg></button></div>
+              <span class="sp"></span>
+              <div class="g"><button class="tbb" data-act="max" data-tip="ขยายเต็มจอ (ปุ่ม STOP ยังอยู่มุมขวาบน)"><svg class="ic"><use href="#i-max"/></svg></button><button class="tbb" data-act="export" data-tip="บันทึกกราฟเป็น PNG / SVG / PDF"><svg class="ic"><use href="#i-img"/></svg>Export</button><button class="tbb" data-act="csv" data-tip="CSV กราฟรอบล่าสุด (รูปแบบเดิม)"><svg class="ic"><use href="#i-file"/></svg>CSV</button></div>
+            </div>
+            <div class="rv" id="rvMain"><svg class="ic" style="width:18px;height:18px"><use href="#i-clock"/></svg><span>กำลังดูย้อนหลัง · กราฟหยุดเลื่อนตาม (ยังรับและเก็บข้อมูลสดอยู่ตามปกติ)</span><span class="sp"></span><button class="btn sm pri" data-act="live">กลับไปดูสด</button></div>
+            <div class="lg" id="lgTh"></div>
+            <div class="plot plot-th" id="plTh"><canvas></canvas><div class="tip"></div></div>
+            <div class="lg" id="lgX"></div>
+            <div class="plot plot-x" id="plX"><canvas></canvas><div class="tip"></div></div>
+            <div class="chart-foot"><span id="runInfo">ข้อมูลสดย้อนหลังเก็บในเบราว์เซอร์ 10 นาที (เดิม 20 วิ) · ไม่แตะอัตรารับข้อมูล</span><span class="sp"></span><span class="mini-note">ล้อเมาส์ = ซูม · ลาก = เลื่อน · ดับเบิลคลิก = คืนค่า · Esc/Space = STOP</span></div>
+          </div>
+
+          <div class="side-col">
+            <div class="card" style="--ac:var(--cyan)">
+              <div class="card-h"><span class="hi"><svg class="ic"><use href="#i-ctrl"/></svg></span><div><h2>ควบคุมด่วน</h2><span class="sub">ปุ่มชุดเดียวกับหน้าการทดลอง</span></div></div>
+              <div class="seg mode" id="qMode"><button data-mode="0">ปิดระบบ<small>วิ่งธรรมดา</small></button><button data-mode="1" class="on">เปิดระบบ<small>กันแกว่ง</small></button></div>
+              <button class="btn go big blk" style="margin-top:12px" data-proxy="#btnRun"><svg class="ic"><use href="#i-play"/></svg>เริ่มวิ่งไป-กลับ</button>
+              <div class="row" style="margin-top:10px"><button class="btn wave grow" data-proxy="#btnShSwing"><svg class="ic"><use href="#i-wave"/></svg>สั่งให้แกว่งก่อน <span class="num" style="opacity:.8">10°</span></button></div>
+              <div class="row" style="margin-top:10px"><button class="btn grow col" data-proxy="#btnDampOn">② เปิดระบบ<small>หยุดแกว่งอยู่กับที่</small></button><button class="btn grow col" data-proxy="#btnDampOff">② ปิดระบบ<small>ปล่อยหยุดเอง</small></button></div>
+              <div class="sec" style="margin-top:16px">เลื่อนรถ (mm)</div>
+              <div class="jog"><button class="btn neg">−50</button><button class="btn neg">−10</button><button class="btn neg">−1</button><button class="btn pos">+1</button><button class="btn pos">+10</button><button class="btn pos">+50</button></div>
+              <div class="row" style="margin-top:10px"><button class="btn pri grow"><svg class="ic"><use href="#i-home"/></svg>Back to origin</button><button class="btn"><svg class="ic"><use href="#i-back"/></svg>ไป 0 mm</button></div>
+            </div>
+            <div class="card" style="--ac:var(--purple)">
+              <div class="card-h"><span class="hi"><svg class="ic"><use href="#i-flask"/></svg></span><div><h2>การทดลองปัจจุบัน</h2><span class="sub">ค่าจากรอบที่กำลังรัน/รอบล่าสุดจริง</span></div></div>
+              <div class="kv-list">
+                <div class="r"><span>รอบ</span><b><span class="num">#22</span> · <span class="bdg on">เปิดระบบ</span></b></div>
+                <div class="r"><span>ชนิด</span><b>ไป-กลับ ×2 · เริ่มแกว่ง</b></div>
+                <div class="r"><span>ลูกตุ้ม</span><b class="num">500 g · 20 cm</b></div>
+                <div class="r"><span>ความเร็วจริง / จอด</span><b class="num">52.7 mm/s · 0.66 s</b></div>
+                <div class="r"><span>คาบแกว่ง</span><b><span class="num">0.951 s</span> <span class="bdg ok">วัดจริง</span></b></div>
+                <div class="r"><span>θ สูงสุดรอบนี้</span><b class="num">18.42°</b></div>
+              </div>
+              <div class="mini-note" style="margin-top:12px">ความคืบหน้า (เที่ยว)</div>
+              <div class="legs"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 2. CONTROL ===================== -->
+      <section class="page" data-page="ctrl">
+        <div class="stat-row" id="ctlStrip">
+          <div class="stat"><span>มุมแกว่ง θ</span><b class="sθ">–</b></div><div class="stat"><span>แอมพลิจูด</span><b class="sA">–</b></div><div class="stat"><span>ตำแหน่ง x</span><b class="sX">–</b></div><div class="stat"><span>สถานะ</span><b class="sS" style="font-family:var(--f-ui);font-size:17px">–</b></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-h"><span class="hi"><svg class="ic"><use href="#i-pos"/></svg></span><div><h2>ควบคุมรถ</h2><span class="sub">Jog / ตั้งจุดศูนย์ / กลับจุดเริ่มต้น</span></div></div>
+            <button class="btn pri big blk"><svg class="ic"><use href="#i-home"/></svg>Back to origin (วิ่งหาสวิตช์ HOME + ตั้งศูนย์)</button>
+            <div class="sec">เลื่อนทีละขั้น (Jog)</div>
+            <div class="jog"><button class="btn neg">−50</button><button class="btn neg">−10</button><button class="btn neg">−1</button><button class="btn pos">+1</button><button class="btn pos">+10</button><button class="btn pos">+50</button></div>
+            <div class="f2" style="margin-top:14px">
+              <label class="fld"><span class="lb">ความเร็ว jog <span class="info" data-tip="ความเร็วที่ใช้ตอนกด Jog, ไป 0 mm และกลับหัวราง">i</span></span><span class="in"><input type="number" value="60" min="1" max="500"><span class="u">mm/s</span></span></label>
+              <div class="fld"><span class="lb">&nbsp;</span><button class="btn"><svg class="ic"><use href="#i-back"/></svg>ไป 0 mm</button></div>
+            </div>
+            <div class="row" style="margin-top:14px"><button class="btn grow"><svg class="ic"><use href="#i-target"/></svg>คาลิเบรตไจโร</button><button class="btn grow" data-tip="ตั้งตำแหน่งตอนนี้เป็น 0 mm"><svg class="ic"><use href="#i-pin"/></svg>Set Zero เอง</button></div>
+            <p class="hint">เปิดเครื่องทุกครั้ง → กด Back to origin ก่อน · ชน HOME/END ระหว่างวิ่ง รถจะหยุดทันที แล้วกด Back to origin เพื่อกลับมาเริ่มใหม่</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+            <div class="card">
+              <div class="card-h"><span class="hi" style="--ac:var(--green)"><svg class="ic"><use href="#i-rail"/></svg></span><div><h2>ตำแหน่งบนราง</h2><span class="sub">วาดจากตำแหน่ง x จริง + ขอบราง + สวิตช์</span></div><span class="sp"></span><span class="bdg ok">Limit switch: ใช้อยู่</span></div>
+              <div class="rail"><div class="rail-t"><span class="sw" id="rlH" style="left:4px"></span><div class="zone" id="rlZ"></div><div class="bar"></div><div class="car" id="rlC" style="left:10%"></div><span class="sw" id="rlE" style="right:4px"></span></div>
+                <div class="rail-s"><span>หัวราง −5 mm</span><span>ช่วงวิ่งไป-กลับ 15 ↔ 310 mm</span><span>ท้ายราง 330 mm</span></div></div>
+              <div class="f2" style="margin-top:14px"><div class="flag"><span class="lamp" id="cHome"><i></i></span>สวิตช์ HOME<span class="sp"></span><span class="mini-note">GPIO25</span></div><div class="flag"><span class="lamp" id="cEnd"><i></i></span>สวิตช์ END<span class="sp"></span><span class="mini-note">GPIO26</span></div></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><span class="hi" style="--ac:var(--cyan)"><svg class="ic"><use href="#i-cpu"/></svg></span><div><h2>เซนเซอร์ MPU6050</h2><span class="sub">จากธงสถานะที่ Board1 ส่งมา</span></div></div>
+              <div class="f2"><div class="flag"><span class="dot ok"></span>MPU6050 ตอบ<span class="sp"></span><span class="mini-note">SDA21 / SCL22</span></div><div class="flag"><span class="dot ok"></span>คาลิเบรตไจโรแล้ว</div><div class="flag"><span class="dot ok"></span>ตั้งจุดศูนย์แล้ว</div><div class="flag"><span class="dot ok"></span>Board1 ใช้ค่าตั้งล่าสุด</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 3. EXPERIMENT ===================== -->
+      <section class="page" data-page="exp">
+        <div class="stat-row">
+          <div class="stat"><span>มุมแกว่ง θ</span><b class="sθ">–</b></div><div class="stat"><span>แอมพลิจูด</span><b class="sA">–</b></div><div class="stat"><span>ตำแหน่ง x</span><b class="sX">–</b></div><div class="stat"><span>สถานะ</span><b class="sS" style="font-family:var(--f-ui);font-size:17px">–</b></div>
+        </div>
+        <div class="grid-2" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+          <div class="card">
+            <div class="card-h"><span class="hi"><svg class="ic"><use href="#i-flask"/></svg></span><div><h2>ทดลองวิ่งไป-กลับ</h2><span class="sub">การทดลองหลัก · แบบคลิป AntiSway</span></div></div>
+            <div class="sec"><span class="n">1</span>กรณีทดลอง</div>
+            <div class="seg mode" id="eMode"><button data-mode="0" id="mOpen">ปิดระบบกันแกว่ง<small>วิ่งธรรมดา (open-loop)</small></button><button data-mode="1" id="mClosed" class="on">เปิดระบบกันแกว่ง<small>โปรไฟล์ไม่แกว่ง + MPU6050</small></button></div>
+            <div class="sec"><span class="n">2</span>ลูกตุ้ม</div>
+            <div class="f3">
+              <label class="fld"><span class="lb">มวลลูกตุ้ม</span><select><option>100 g</option><option>200 g</option><option selected>500 g</option></select></label>
+              <label class="fld"><span class="lb">ความยาวเชือก</span><select><option>15 cm</option><option selected>20 cm</option><option>25 cm</option></select></label>
+              <label class="fld"><span class="lb">ครั้งที่ <span class="info" data-tip="นับให้อัตโนมัติจากผลที่ 'นิ่งแล้ว/หมดเวลา' ของชุดเดียวกัน แก้เองได้">i</span></span><input type="number" value="3"></label>
+            </div>
+            <div class="panel">ชุดนี้ 500 g · เชือก 20 cm: คาบแกว่ง <b>0.95 s</b> · ยาวถึงกลางก้อน 225 mm · <b class="ok-t">วัดจากของจริงแล้ว ✓</b></div>
+            <div class="sec"><span class="n">3</span>การวิ่ง</div>
+            <div class="f4">
+              <label class="fld"><span class="lb">ไป-กลับ</span><select><option>1 รอบ</option><option selected>2 รอบ</option><option>3 รอบ</option><option>4 รอบ</option></select></label>
+              <label class="fld"><span class="lb">v สูงสุด</span><span class="in"><input type="number" value="70" step="5"><span class="u">mm/s</span></span></label>
+              <label class="fld"><span class="lb">ความเร่ง a</span><span class="in"><input type="number" value="800" step="100"><span class="u">mm/s²</span></span></label>
+              <label class="fld"><span class="lb">จอดปลายราง</span><span class="in"><input type="number" value="1" step=".5"><span class="u">s</span></span></label>
+            </div>
+            <div class="row" style="margin-top:12px;gap:18px"><label class="chk"><input type="checkbox" checked>เข้าจังหวะคาบแกว่ง (ปิดระบบจะแกว่งชัดสุด)</label><label class="chk"><input type="checkbox">รอลูกตุ้มนิ่งก่อนออกตัว (แบบเดิม)</label></div>
+            <div class="panel cy">วิ่ง 15 ↔ 310 mm (295 mm) × 2 รอบ · v จริง <b>52.7 mm/s</b> (633 rpm) · จอด 0.66 s · คาบแกว่ง 0.951 s · ใช้เวลาวิ่ง ~25 s (ปิด) / ~26 s (เปิด) · <b class="ok-t">เข้าจังหวะ ✓</b></div>
+            <div class="sec"><span class="n">4</span>เกณฑ์จับเวลา</div>
+            <div class="f3">
+              <label class="fld"><span class="lb">เกณฑ์นิ่ง <span class="info" data-tip="แกว่งต่ำกว่าค่านี้ต่อเนื่องตามเวลาที่ตั้ง = นิ่งแล้ว (แนะนำ 1°)">i</span></span><span class="in"><input type="number" value="1" step=".1"><span class="u">°</span></span></label>
+              <label class="fld"><span class="lb">นิ่งต่อเนื่อง</span><span class="in"><input type="number" value="1" step=".5"><span class="u">s</span></span></label>
+              <label class="fld"><span class="lb">รอนิ่งนานสุด <span class="info" data-tip="นับจากจอดครั้งสุดท้าย เกินแล้วจบ 'หมดเวลา' และประมาณเวลานิ่งจากอัตราการลดลง (~)">i</span></span><span class="in"><input type="number" value="40" step="5"><span class="u">s</span></span></label>
+            </div>
+            <div class="sec"><span class="n">5</span>แกว่งก่อนออกตัว (ไม่บังคับ)</div>
+            <div class="row"><label class="fld" style="width:150px"><span class="lb">แกว่งกี่องศา</span><span class="in"><input type="number" value="10" min="2" max="40"><span class="u">°</span></span></label><button class="btn wave grow" id="btnShSwing" style="align-self:flex-end"><svg class="ic"><use href="#i-wave"/></svg>สั่งให้แกว่งก่อน</button></div>
+            <p class="hint">มุมจริง 10° = ก้อนน้ำหนักเบนออกจากแนวดิ่งข้างละ ~<b>3.9 cm</b> (เอาไม้บรรทัดเทียบได้) · ตั้งได้ 2–40°</p>
+            <div class="row" style="margin-top:16px"><button class="btn go big grow" id="btnRun"><svg class="ic"><use href="#i-play"/></svg>เริ่มวิ่งไป-กลับ</button><button class="btn big" id="btnBack"><svg class="ic"><use href="#i-back"/></svg>กลับหัวราง</button></div>
+            <details class="how"><summary>อ่านวิธีทำงานของการทดลองนี้</summary><p>กดเริ่มได้ทันที ไม่ต้องรอนิ่ง · ก้อน/เชือกชุดที่ยังไม่เคยวัด (เปิดวัดเอง) → บอร์ดเขย่าเบา ๆ เช็กคาบ + ทิศ MPU เองก่อน ~7 วิ แล้วออกตัวให้เลย … (ข้อความเดิมครบทุกคำ ย้ายมาไว้ในกล่องนี้)</p></details>
+          </div>
+          <div class="card" style="align-self:start">
+            <div class="card-h"><span class="hi" style="--ac:var(--cyan)"><svg class="ic"><use href="#i-wave"/></svg></span><div><h2>แกว่งก่อน แล้วสั่งหยุด</h2><span class="sub">รถอยู่กับที่ · แบบคลิป AntiSway</span></div></div>
+            <label class="fld"><span class="lb">อยากให้แกว่ง</span><span class="in"><input type="number" value="15" min="2" max="40"><span class="u">°</span></span></label>
+            <p class="hint">มุมจริง 15° = ก้อนเบนออกข้างละ ~<b>5.8 cm</b> · ตั้งได้ 2–40°</p>
+            <button class="btn wave big blk" id="btnSwing" style="margin-top:14px"><svg class="ic"><use href="#i-wave"/></svg>① สั่งให้แกว่ง</button>
+            <div class="row" style="margin-top:10px"><button class="btn go grow col" id="btnDampOn" style="height:64px">② เปิดระบบ<small>รถขยับดูดการแกว่ง</small></button><button class="btn grow col" id="btnDampOff" style="height:64px">② ปิดระบบ<small>รถจอดนิ่ง ปล่อยหยุดเอง</small></button></div>
+            <div class="panel" style="margin-top:14px">⏱ คาบแกว่งตอนปล่อยอิสระ <b>0.953 s</b> (6 คาบ) · ชุดที่เลือกใช้ 0.951 s (วัดจริง) <b class="ok-t">ตรงกัน ✓</b></div>
+            <details class="how"><summary>อ่านวิธีทำงาน ① ②</summary><p>① รถไปกลางราง แล้วเขย่าโดยดูมุมจริงจาก MPU จนถึงมุมที่ตั้ง (~3–6 วิ) จากนั้นเลี้ยงมุมไว้ให้ 20 วิ รอกด ② … (ข้อความเดิมครบ)</p></details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== 4. ANALYSIS ===================== -->
+      <section class="page" data-page="ana">
+        <div class="card">
+          <div class="card-h"><span class="hi" style="--ac:var(--green)"><svg class="ic"><use href="#i-sigma"/></svg></span><div><h2>สรุปเปรียบเทียบ ปิด/เปิดระบบกันแกว่ง</h2><span class="sub">ค่าเฉลี่ยจากผลที่ "นิ่งแล้ว/หมดเวลา" · สูตรเดิมทุกตัว</span></div></div>
+          <div class="tabs"><div class="seg" style="flex-wrap:wrap"><button class="on">วิ่งไป-กลับจากนิ่ง <span class="cnt">4</span></button><button>ออกตัวตอนแกว่งอยู่ <span class="cnt">6</span></button><button>หยุดแกว่งอยู่กับที่ <span class="cnt">5</span></button></div></div>
+          <div class="tw" style="max-height:none"><table class="one"><thead><tr class="c"><th class="l">มวล</th><th class="l">เชือก</th><th>รอบ</th><th>n ปิด/เปิด</th><th class="gb">แกว่งตอนออกตัว ปิด<small>°</small></th><th>เปิด<small>°</small></th><th class="gb">หยุดแกว่งที่ ปิด<small>s</small></th><th>เปิด<small>s</small></th><th>เร็วขึ้น</th><th class="gb">ค้างหลังจอด ปิด<small>°</small></th><th>เปิด<small>°</small></th><th class="gb">เวลารวม ปิด<small>s</small></th><th>เปิด<small>s</small></th></tr></thead>
+          <tbody><tr><td class="l">100 g</td><td class="l">20 cm</td><td>×2</td><td>3/3</td><td class="gb">21.3</td><td>20.9</td><td class="gb">~33.4</td><td>1.87</td><td><span class="ratio">~17.9 เท่า</span></td><td class="gb">6.12</td><td>0.31</td><td class="gb">~58.2</td><td>25.6</td></tr>
+          <tr><td class="l">500 g</td><td class="l">20 cm</td><td>×2</td><td>2/3</td><td class="gb">20.1</td><td>19.6</td><td class="gb">~65.0</td><td>2.12</td><td><span class="ratio">~30.7 เท่า</span></td><td class="gb">7.40</td><td>0.22</td><td class="gb">~89.1</td><td>26.3</td></tr></tbody></table></div>
+          <p class="hint">แกว่งตอนออกตัว = แอมพลิจูดตอนรถเริ่มวิ่ง · หยุดแกว่งที่ = นับจากออกตัว จนแกว่ง &lt; เกณฑ์นิ่งแล้วไม่กลับมาเกินอีกเลย · เร็วขึ้น = หยุดแกว่งที่ ปิด ÷ เปิด · "~" = ประมาณจากอัตราการลดลง</p>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="hi"><svg class="ic"><use href="#i-file"/></svg></span><div><h2>ผลการทดลองทั้งหมด <span class="cnt" id="nRes">0</span></h2><span class="sub">ข้อมูลจาก Board2 (LittleFS) · คอลัมน์เดิมครบ · ค้นหา/กรอง/เรียงทำในเบราว์เซอร์</span></div><span class="sp"></span>
+            <a class="btn sm" href="#" onclick="return false"><svg class="ic"><use href="#i-dl"/></svg>CSV ผลทั้งหมด</a></div>
+          <div class="filters">
+            <div class="srch"><svg class="ic"><use href="#i-search"/></svg><input id="fq" placeholder="ค้นหา เช่น 500, หมดเวลา, #22"></div>
+            <select id="ffM"><option value="">มวล: ทั้งหมด</option><option value="100">100 g</option><option value="200">200 g</option><option value="500">500 g</option></select>
+            <select id="ffR"><option value="">เชือก: ทั้งหมด</option><option value="150">15 cm</option><option value="200">20 cm</option><option value="250">25 cm</option></select>
+            <select id="ffA"><option value="">Anti-Sway: ทั้งหมด</option><option value="1">เปิดระบบ</option><option value="0">ปิดระบบ</option></select>
+            <select id="ffK"><option value="">ชนิด: ทั้งหมด</option><option value="s">วิ่งไป-กลับ</option><option value="d">หยุดแกว่งอยู่กับที่</option></select>
+            <span class="sp" style="flex:1"></span>
+            <button class="btn sm" id="btnCmpGo"><svg class="ic"><use href="#i-layers"/></svg>ซ้อนกราฟที่เลือก <span class="cnt" id="nSel">0</span></button>
+          </div>
+          <div class="tw"><table id="tblRes"></table></div>
+          <div class="row" style="margin-top:12px;align-items:flex-start"><p class="hint grow" style="margin:0">ติ๊ก "เทียบ" เพื่อซ้อนกราฟหลายรอบ (มีกราฟเฉพาะรอบที่เปิดหน้าเว็บค้างไว้ตอนทดลอง · รอบที่ไม่มีจะขึ้น "ไม่มีกราฟ" ระบบไม่สร้างข้อมูลแทน)</p><button class="btn sm danger" id="btnClear"><svg class="ic"><use href="#i-trash"/></svg>ล้างผลทั้งหมด…</button></div>
+        </div>
+
+        <div class="card chart-card" id="cmpCard">
+          <div class="card-h"><span class="hi" style="--ac:var(--purple)"><svg class="ic"><use href="#i-layers"/></svg></span><div><h2>กราฟเปรียบเทียบหลายรอบ</h2><span class="sub">ซ้อนตามเวลาตั้งแต่ออกตัว · ซูม/เลื่อน/ส่งออกได้เหมือนกราฟหลัก</span></div><span class="sp"></span>
+            <div class="seg" id="cmpVar"><button class="on" data-v="th">มุม θ</button><button data-v="amp">แอมพลิจูด</button><button data-v="x">ตำแหน่ง x</button></div></div>
+          <div class="tb" id="tbCmp">
+            <div class="g"><button class="tbb on" data-tool="pan"><svg class="ic"><use href="#i-move"/></svg>Pan</button><button class="tbb" data-tool="box"><svg class="ic"><use href="#i-box"/></svg>Box Zoom</button><button class="tbb" data-act="pany" data-tip="แกน Y: เปิดแล้วลากขึ้น-ลงเลื่อนแกน Y ได้ด้วย"><svg class="ic"><use href="#i-yax"/></svg></button></div>
+            <div class="g"><button class="tbb" data-act="zin"><svg class="ic"><use href="#i-zin"/></svg></button><button class="tbb" data-act="zout"><svg class="ic"><use href="#i-zout"/></svg></button><button class="tbb" data-act="reset" data-tip="Reset: คืนมุมมองเริ่มต้น"><svg class="ic"><use href="#i-reset"/></svg></button></div>
+            <span class="sp"></span>
+            <div class="g"><button class="tbb" data-act="max"><svg class="ic"><use href="#i-max"/></svg></button><button class="tbb" data-act="export"><svg class="ic"><use href="#i-img"/></svg>Export</button></div>
+          </div>
+          <div class="lg" id="lgCmp"></div>
+          <div class="plot plot-cmp" id="plCmp"><canvas></canvas><div class="tip"></div></div>
+          <div class="empty" id="cmpEmpty" style="display:none">ยังไม่ได้เลือกรอบ — ติ๊กช่อง "เทียบ" ในตารางด้านบน</div>
+        </div>
+      </section>
+
+      <!-- ===================== 5. SETTINGS ===================== -->
+      <section class="page" data-page="set">
+        <div class="grid-3">
+          <div class="card"><div class="card-h"><span class="hi"><svg class="ic"><use href="#i-motor"/></svg></span><div><h2>มอเตอร์ + บอลสกรู</h2><span class="sub">Motor &amp; Ball Screw</span></div></div>
+            <div class="f2">
+              <label class="fld"><span class="lb">พัลส์/รอบ <span class="info" data-tip="ต้องตรงกับ DIP switch บน TB6600 (ตอนนี้ ON 1-5-6 = 800) ใช้คำนวณ steps/mm">i</span></span><select><option>400 (1/2)</option><option selected>800 (1/4)</option><option>1600 (1/8)</option></select></label>
+              <label class="fld"><span class="lb">lead บอลสกรู <span class="info" data-tip="รถเลื่อนกี่ mm ต่อบอลสกรู 1 รอบ (SFU1605 = 5) เก็บในเว็บอย่างเดียว ใช้คำนวณ steps/mm">i</span></span><span class="in"><input type="number" value="5"><span class="u">mm/รอบ</span></span></label>
+              <label class="fld"><span class="lb">steps/mm <span class="info" data-tip="= พัลส์/รอบ ÷ lead (คำนวณให้) · ค่านี้คือค่าที่ส่งให้ Board1 จริง">i</span></span><input type="number" value="160"></label>
+              <label class="fld"><span class="lb">รอบมอเตอร์สูงสุด <span class="info" data-tip="เพดานรอบ → เพดานความเร็วรถ = rpm ÷ 60 × lead · ปุ่ม ⚡ หาให้เอง (95% ของจุดที่ยังไม่หลุดสเต็ป)">i</span></span><span class="in"><input type="number" value="780"><span class="u">rpm</span></span></label>
+              <label class="fld"><span class="lb">a สูงสุดรวม <span class="info" data-tip="ความเร่งสูงสุดที่ระบบใช้ ทั้งตอนหักล้างการแกว่งและเพดาน a ของการทดลอง · ปุ่ม ⚡ หาให้เอง (80% ของที่ผ่าน)">i</span></span><span class="in"><input type="number" value="800"><span class="u">mm/s²</span></span></label>
+              <label class="fld"><span class="lb">v สูงสุดรวม <span class="info" data-tip="ความเร็วจริง = ค่าน้อยสุดของ (v สูงสุดรวม, รอบสูงสุด, พัลส์ 20 kHz)">i</span></span><span class="in"><input type="number" value="480"><span class="u">mm/s</span></span></label>
+              <label class="fld"><span class="lb">กลับทิศมอเตอร์</span><select><option>ไม่</option><option>กลับ</option></select></label>
+            </div>
+            <div class="panel">160 steps/mm · บอลสกรู 1 รอบ = 5 mm · รถวิ่งได้เร็วสุด <b>65 mm/s</b> (มอเตอร์ 780 rpm, พัลส์ 10.4 kHz)</div>
+            <button class="btn blk" style="margin-top:12px"><svg class="ic"><use href="#i-bolt"/></svg>หาความเร็ว + ความเร่งสูงสุด (~4–5 นาที)</button>
+          </div>
+          <div class="card"><div class="card-h"><span class="hi" style="--ac:var(--green)"><svg class="ic"><use href="#i-rail"/></svg></span><div><h2>ราง + Limit switch</h2><span class="sub">Rail &amp; Limit Switch</span></div></div>
+            <div class="f2">
+              <label class="fld"><span class="lb">Limit switch <span class="info" data-tip="เปิด = อ่านสวิตช์ HOME (GPIO25) / END (GPIO26) ชนแล้วหยุดทันที · Back to origin วิ่งหาสวิตช์ HOME">i</span></span><select><option>ยังไม่ติด (ปิด)</option><option selected>ติดแล้ว (เปิด)</option></select></label>
+              <label class="fld"><span class="lb">เผื่อขอบราง 2 ฝั่ง <span class="info" data-tip="วิ่งไป-กลับใช้ช่วง (หัวราง + เผื่อ) ↔ (ท้ายราง − เผื่อ) เผื่อให้ตัวชดเชยขยับเลยปลายได้">i</span></span><span class="in"><input type="number" value="20"><span class="u">mm</span></span></label>
+              <label class="fld"><span class="lb">หัวราง: ขอบต่ำสุด <span class="info" data-tip="ต้องติดลบ (เช่น −5) เพราะ Back to origin จอดรถที่ 0 mm">i</span></span><span class="in"><input type="number" value="-5"><span class="u">mm</span></span></label>
+              <label class="fld"><span class="lb">ท้ายราง: ขอบสูงสุด <span class="info" data-tip="ระยะจากจุด 0 ไปถึงจุดไกลสุดที่รถไปได้โดยไม่ชน">i</span></span><span class="in"><input type="number" value="330"><span class="u">mm</span></span></label>
+            </div>
+          </div>
+          <div class="card"><div class="card-h"><span class="hi" style="--ac:var(--cyan)"><svg class="ic"><use href="#i-target"/></svg></span><div><h2>ไจโร + การวัดลูกตุ้ม</h2><span class="sub">Gyroscope &amp; Calibration</span></div></div>
+            <div class="f2">
+              <label class="fld"><span class="lb">วัดลูกตุ้ม + ทิศ MPU เอง <span class="info" data-tip="เปิด = ครั้งแรกของแต่ละก้อน/เชือก บอร์ดเขย่าเบา ๆ ~5° แล้วหาคาบ + ความยาว + ทิศ MPU เอง (ช่องแกน/เครื่องหมาย/CoM/สเกลจะถูกล็อก)">i</span></span><select><option selected>เปิด (แนะนำ)</option><option>ปิด</option></select></label>
+              <label class="fld"><span class="lb">สั่งแกว่งได้มากสุด <span class="info" data-tip="เพดานมุมของปุ่มสั่งให้แกว่ง (5–80°) กันลูกตุ้มชนเสา">i</span></span><span class="in"><input type="number" value="40"><span class="u">°</span></span></label>
+              <label class="fld"><span class="lb">แกนไจโร</span><select disabled><option>รวม 3 แกน (แนะนำ)</option></select></label>
+              <label class="fld"><span class="lb">กลับเครื่องหมายมุม</span><select disabled><option>ไม่</option></select></label>
+              <label class="fld"><span class="lb">สเกลมุม MPU</span><input type="number" value="1.00" disabled></label>
+              <label class="fld"><span class="lb">ปลายเชือก→CoM</span><span class="in"><input type="number" value="5" disabled><span class="u">mm</span></span></label>
+            </div>
+            <p class="hint">ทิศแกนแกว่งล่าสุดใน MPU: X −0.25 Y −0.01 Z −0.97</p>
+            <button class="btn blk" style="margin-top:10px"><svg class="ic"><use href="#i-target"/></svg>คาลิเบรตไจโร</button>
+          </div>
+          <div class="card"><div class="card-h"><span class="hi" style="--ac:var(--purple)"><svg class="ic"><use href="#i-shield"/></svg></span><div><h2>ตัวควบคุมกันแกว่ง</h2><span class="sub">Anti-Sway Controller (pole placement)</span></div></div>
+            <div class="f3">
+              <label class="fld"><span class="lb">ζ1 <span class="info" data-tip="ความหน่วงของโหมดการแกว่งที่ต้องการ → ใช้คำนวณ K1–K4 (computeGains เดิม)">i</span></span><input type="number" value="0.95" step=".05"></label>
+              <label class="fld"><span class="lb">ω2 <span class="info" data-tip="ความเร็วการคุมตำแหน่งรถ (rad/s) ถูกจำกัด ≤ 0.8·ω1">i</span></span><input type="number" value="0.5" step=".5"></label>
+              <label class="fld"><span class="lb">ζ2 <span class="info" data-tip="ความหน่วงของการคุมตำแหน่งรถ">i</span></span><input type="number" value="0.9" step=".1"></label>
+            </div>
+            <p class="hint">a = a<sub>ref</sub> + K1(x<sub>ref</sub>−x) + K2(v<sub>ref</sub>−v) + K3·(θ−θ<sub>ref</sub>) + K4·(θ̇−θ̇<sub>ref</sub>) · ข้อความอธิบายเดิมครบ</p>
+          </div>
+          <div class="card" style="grid-column:span 2"><div class="card-h"><span class="hi" style="--ac:var(--orange)"><svg class="ic"><use href="#i-sigma"/></svg></span><div><h2>Gain ที่ได้ (K1–K4)</h2><span class="sub">Controller Gain · คำนวณจากสูตรเดิม (อ่านอย่างเดียว)</span></div></div>
+            <div class="tw" style="max-height:300px"><table class="one" id="tblGain"></table></div>
+          </div>
+          <div class="card"><div class="card-h"><span class="hi" style="--ac:var(--cyan)"><svg class="ic"><use href="#i-wifi"/></svg></span><div><h2>การสื่อสาร</h2><span class="sub">System Communication (อ่านอย่างเดียว)</span></div></div>
+            <div class="kv-list"><div class="r"><span>เว็บ</span><b><span class="dot ok" style="display:inline-block;margin-right:6px"></span>เชื่อมต่อ 58 ms</b></div><div class="r"><span>Board1</span><b>ออนไลน์ · 192.168.1.98</b></div><div class="r"><span>สัญญาณ</span><b>หาย 0.0% · −52 dBm</b></div><div class="r"><span>Wi-Fi</span><b>เราเตอร์ · −58 dBm</b></div></div>
+            <p class="hint">ตั้ง Wi-Fi อยู่ในเฟิร์มแวร์ (protocol.h) ไม่ได้แก้จากเว็บ</p>
+          </div>
+          <div class="card"><div class="card-h"><span class="hi" style="--ac:var(--green)"><svg class="ic"><use href="#i-flask"/></svg></span><div><h2>ค่าการทดลอง</h2><span class="sub">Experiment Parameters</span></div></div>
+            <p class="hint" style="margin-top:0">ค่าที่ใช้ทุกการทดลอง (มวล เชือก v a เกณฑ์นิ่ง ฯลฯ) อยู่ที่หน้า <b>การทดลอง</b> และจำไว้ในเบราว์เซอร์เหมือนเดิม</p>
+            <button class="btn blk" style="margin-top:12px" onclick="go('exp')"><svg class="ic"><use href="#i-flask"/></svg>ไปหน้าการทดลอง</button>
+          </div>
+        </div>
+        <div class="card" style="position:sticky;bottom:12px;z-index:10;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <button class="btn pri"><svg class="ic"><use href="#i-save"/></svg>บันทึก + ส่งให้ Board1</button><button class="btn">ค่าเริ่มต้น</button><span class="bdg ok">Board1 ใช้ค่านี้แล้ว ✓</span><span class="sp" style="flex:1"></span><span class="mini-note">เปิดหน้า/สลับเมนูไม่ส่งค่าใด ๆ — ส่งเฉพาะตอนกดบันทึก</span>
+        </div>
+      </section>
+
+      <!-- ===================== 6. LOGS ===================== -->
+      <section class="page" data-page="log">
+        <div class="card">
+          <div class="card-h"><span class="hi"><svg class="ic"><use href="#i-term"/></svg></span><div><h2>ข้อความจากระบบ</h2><span class="sub">จาก Board1 / Board2 · เก็บ 150 บรรทัดล่าสุดเหมือนเดิม</span></div></div>
+          <div class="filters"><div class="seg" id="lgLv"><button class="on" data-l="-1">ทั้งหมด</button><button data-l="1">เตือน</button><button data-l="2">ผิดพลาด</button></div><div class="seg" id="lgSrc"><button class="on" data-s="">B1 + B2</button><button data-s="B1">B1</button><button data-s="B2">B2</button></div><div class="srch"><svg class="ic"><use href="#i-search"/></svg><input id="lgQ" placeholder="ค้นหาข้อความ"></div><span style="flex:1"></span><label class="chk"><input type="checkbox" checked id="lgFollow">เลื่อนตามล่าสุด</label></div>
+          <div class="logbox" id="log"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<button id="stopFab" title="หยุดทุกอย่างทันที (Esc / Space ก็ได้)"><svg class="ic"><use href="#i-stop"/></svg>STOP<small>Esc</small></button>
+
+<!-- ===================== EXPORT DIALOG ===================== -->
+<div class="modal" id="dlgExp">
+  <div class="mbox">
+    <div class="mh"><svg class="ic"><use href="#i-img"/></svg><h3>ส่งออกกราฟ</h3><span class="sp"></span><button class="btn sm ghost" data-x="close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="mb">
+      <div>
+        <div class="og"><div class="ol">กราฟที่ส่งออก</div><div class="seg" id="exWhich" style="flex-wrap:wrap"><button data-v="th" class="on">มุมแกว่ง θ</button><button data-v="x">ตำแหน่ง x</button><button data-v="both">ทั้งสองกราฟ</button><button data-v="cmp">เปรียบเทียบหลายรอบ</button></div></div>
+        <div class="og"><div class="ol">ช่วงข้อมูล</div><div class="seg" id="exRange"><button data-v="full" class="on">ข้อมูลทั้งหมด</button><button data-v="view">เฉพาะช่วงที่ซูมดู</button></div></div>
+        <div class="og"><div class="ol">ไฟล์</div><div class="seg" id="exFmt"><button data-v="png" class="on">PNG</button><button data-v="svg">SVG (เวกเตอร์)</button><button data-v="pdf">PDF</button><button data-v="csv">CSV</button></div></div>
+        <div class="og"><div class="ol">ความละเอียด</div><div class="seg" id="exRes" style="flex-wrap:wrap"><button data-v="1280x720">HD</button><button data-v="1920x1080" class="on">Full HD</button><button data-v="2560x1440">2K</button><button data-v="3840x2160">4K</button></div></div>
+        <div class="og"><div class="ol">พื้นหลัง</div><div class="seg" id="exBg"><button data-v="dark" class="on">มืด (นำเสนอ)</button><button data-v="white">ขาว (ปริญญานิพนธ์)</button><button data-v="transparent">โปร่งใส</button></div></div>
+        <label class="chk"><input type="checkbox" id="exMeta" checked>ใส่รายละเอียดการทดลองบนภาพ (รอบ, เปิด/ปิด, มวล, เชือก, วันเวลา)</label>
+      </div>
+      <div>
+        <div class="og"><div class="ol">ตัวอย่างภาพที่จะได้ (วาดใหม่ตามความละเอียดที่เลือกจริง ไม่ใช่ขยาย screenshot)</div><div class="pvw"><canvas id="exPv"></canvas></div><div class="fn" id="exName"></div></div>
+        <div class="panel">รายละเอียดบนภาพมาจาก<b>ผลของรอบนั้นจริง</b> (ไม่ดึงจากช่องตั้งค่าปัจจุบัน) · ข้อมูลสด = ไม่มีมวล/เชือก จะใส่แค่วันเวลาที่บันทึก</div>
+      </div>
+    </div>
+    <div class="mf"><span class="mini-note">Esc = STOP เครื่อง (เหมือนเดิม) · ปิดหน้าต่างนี้ด้วยปุ่มยกเลิก</span><span class="sp"></span><button class="btn" data-x="close">ยกเลิก</button><button class="btn pri" id="exGo"><svg class="ic"><use href="#i-dl"/></svg>ส่งออก</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+<div id="tipFloat"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const fmt = (v, d = 1) => (v === null || v === undefined || !isFinite(v)) ? '–' : Number(v).toFixed(d);
+function toast(msg, ms = 2600){ const d = document.createElement('div'); d.textContent = msg; $('#toast').appendChild(d); setTimeout(() => d.remove(), ms); }
+
+// =====================================================================
+//  GC — ตัววาดกราฟ (ไม่ใช้ไลบรารีนอก / ไม่พึ่ง CDN)
+//   · วาดจุดข้อมูลจริงทุกจุด ต่อด้วยเส้นตรง (ไม่ smooth ไม่ filter)
+//   · จุดมากกว่าพิกเซล → เก็บ แรก/ต่ำสุด/สูงสุด/สุดท้าย ของแต่ละคอลัมน์พิกเซล (ยอดไม่หาย หน้าตาเหมือนวาดครบ)
+//   · ตัววาดเดียวกันใช้ทั้งบนจอ / PNG / SVG / PDF
+// =====================================================================
+const GC = (() => {
+  const UI = '"IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI","Segoe UI",Tahoma,sans-serif';
+  const NUM = '"IBM Plex Mono","JetBrains Mono",Consolas,"Cascadia Mono",monospace';
+  const THEMES = {
+    screen: { bg:null, plot:null, grid:'rgba(170,179,208,.10)', tick:'#8D96B8', zero:'rgba(170,179,208,.32)', title:'#F1F5FF', sub:'#AAB3D0', frame:null, cross:'rgba(241,245,255,.45)' },
+    dark:   { bg:'#191D35', plot:'#20264A', grid:'rgba(170,179,208,.13)', tick:'#AAB3D0', zero:'rgba(170,179,208,.42)', title:'#F1F5FF', sub:'#AAB3D0', frame:'rgba(170,179,208,.18)' },
+    white:  { bg:'#FFFFFF', plot:'#FFFFFF', grid:'#E3E6EE', tick:'#3F465C', zero:'#8C93A8', title:'#121625', sub:'#454C63', frame:'#B9BFCE' },
+    transparent: { bg:null, plot:null, grid:'rgba(110,118,140,.28)', tick:'#4E556C', zero:'rgba(110,118,140,.6)', title:'#1B2033', sub:'#4E556C', frame:'rgba(110,118,140,.5)' },
+  };
+  // สีเส้นต่อธีม (จอ/มืด ใช้ชุดสว่าง · ขาว/โปร่งใส ใช้ชุดเข้มให้พิมพ์ชัด)
+  const PAL = {
+    dark:  { th:'#6E95FF', amp:'#FFAB4C', thy:'#9AA3C7', x:'#34D399', tgt:'#8F98BB', thr:'#34D399', park:'#C3CAE6', leg:'rgba(170,179,208,.22)', on:['#527CFF','#38BDF8','#8B6BFF','#9DB4FF'], off:['#FF5065','#FFAB4C','#FF7A59','#F472B6'] },
+    light: { th:'#2F5BEA', amp:'#D9770B', thy:'#868CA3', x:'#0E9F6E', tgt:'#6B7280', thr:'#16A34A', park:'#4B5563', leg:'rgba(80,88,110,.22)', on:['#1D4ED8','#0284C7','#6D28D9','#3B82F6'], off:['#DC2626','#EA580C','#B91C1C','#DB2777'] },
+  };
+  const palOf = th => (th === 'white' || th === 'transparent') ? PAL.light : PAL.dark;
+
+  function nice(span, n){ if (!(span > 0)) return 1; const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+  const decs = step => Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9)));
+  // index แรกที่ a[i][k] ≥ v (ข้าม null = รอยต่อข้อมูลขาด)
+  function lb(a, k, v){ let lo = 0, hi = a.length; while (lo < hi){ const m = (lo + hi) >> 1; let j = m; while (j < hi && !a[j]) j++; if (j >= hi){ hi = m; continue; } if (a[j][k] < v) lo = j + 1; else hi = m; } return lo; }
+  function nearest(a, k, v){
+    if (!a || !a.length) return null; let i = lb(a, k, v), best = null, bd = Infinity;
+    for (let j = Math.max(0, i - 3); j < Math.min(a.length, i + 3); j++){ const p = a[j]; if (!p) continue; const d = Math.abs(p[k] - v); if (d < bd){ bd = d; best = p; } }
+    return best;
+  }
+  // แปลงข้อมูลเป็นพิกัดพิกเซล (NaN = ยกปากกา)
+  function trace(a, xk, get, x0, x1, X, Y, res){
+    const out = []; if (!a || !a.length) return out;
+    const i0 = Math.max(0, lb(a, xk, x0) - 1), i1 = Math.min(a.length, lb(a, xk, x1) + 1);
+    const cols = (X(x1) - X(x0)) * res;
+    if (i1 - i0 <= cols * 4){
+      for (let i = i0; i < i1; i++){ const p = a[i], v = p ? get(p) : null; if (v == null || !isFinite(v)){ out.push(NaN, NaN); continue; } out.push(X(p[xk]), Y(v)); }
+      return out;
+    }
+    let col = null, F, Lp, Mn, Mx;
+    const flush = () => { if (col === null) return; const q = [F, Mn, Mx, Lp].sort((u, w) => u[2] - w[2]); let last = -1; for (const s of q){ if (s[2] === last) continue; last = s[2]; out.push(s[0], s[1]); } col = null; };
+    for (let i = i0; i < i1; i++){
+      const p = a[i], v = p ? get(p) : null;
+      if (v == null || !isFinite(v)){ flush(); out.push(NaN, NaN); continue; }
+      const px = X(p[xk]), py = Y(v), c = Math.floor(px * res);
+      if (c !== col){ flush(); col = c; F = Lp = Mn = Mx = [px, py, i]; }
+      else { Lp = [px, py, i]; if (py < Mn[1]) Mn = [px, py, i]; if (py > Mx[1]) Mx = [px, py, i]; }
+    }
+    flush(); return out;
+  }
+  // ---------- painters ----------
+  class CP {
+    constructor(g){ this.g = g; }
+    rect(x, y, w, h, fill, r){ const g = this.g; g.fillStyle = fill; g.beginPath(); if (r){ g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); } else g.rect(x, y, w, h); g.fill(); }
+    path(pts, c, w, dash, alpha){ const g = this.g; g.save(); g.globalAlpha = alpha == null ? 1 : alpha; g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'round'; g.setLineDash(dash || []); g.beginPath(); let pen = false; for (let i = 0; i < pts.length; i += 2){ const x = pts[i], y = pts[i + 1]; if (x !== x){ pen = false; continue; } if (pen) g.lineTo(x, y); else { g.moveTo(x, y); pen = true; } } g.stroke(); g.restore(); }
+    text(s, x, y, o){ const g = this.g; g.save(); g.font = `${o.w || 400} ${o.s}px ${o.f || UI}`; g.fillStyle = o.c; g.textAlign = o.a || 'left'; g.textBaseline = 'middle'; if (o.r){ g.translate(x, y); g.rotate(o.r); g.fillText(s, 0, 0); } else g.fillText(s, x, y); g.restore(); }
+    circle(x, y, r, fill, stroke, lw){ const g = this.g; g.beginPath(); g.arc(x, y, r, 0, 7); if (fill){ g.fillStyle = fill; g.fill(); } if (stroke){ g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); } }
+    clip(x, y, w, h){ this.g.save(); this.g.beginPath(); this.g.rect(x, y, w, h); this.g.clip(); }
+    unclip(){ this.g.restore(); }
+  }
+  const mctx = document.createElement('canvas').getContext('2d');
+  const measure = (s, size, w, f) => { mctx.font = `${w || 400} ${size}px ${f || UI}`; return mctx.measureText(s).width; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+  const n2 = v => Math.round(v * 100) / 100;
+  function svgCol(c){ const m = /^rgba?\(([^)]+)\)$/.exec(c || ''); if (!m) return [c, 1]; const p = m[1].split(',').map(s => s.trim()); return [`rgb(${p[0]},${p[1]},${p[2]})`, p[3] !== undefined ? +p[3] : 1]; }
+  class SP {
+    constructor(W, H){ this.W = W; this.H = H; this.o = []; this.k = 0; }
+    rect(x, y, w, h, fill, r){ const [c, a] = svgCol(fill); this.o.push(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"${r ? ` rx="${n2(r)}"` : ''} fill="${c}"${a < 1 ? ` fill-opacity="${a}"` : ''}/>`); }
+    path(pts, col, w, dash, alpha){ let d = '', pen = false; for (let i = 0; i < pts.length; i += 2){ const x = pts[i], y = pts[i + 1]; if (x !== x){ pen = false; continue; } d += (pen ? 'L' : 'M') + n2(x) + ' ' + n2(y); pen = true; } if (!d) return; const [c, a0] = svgCol(col), a = a0 * (alpha == null ? 1 : alpha);
+      this.o.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${n2(w)}" stroke-linejoin="round" stroke-linecap="round"${dash && dash.length ? ` stroke-dasharray="${dash.map(n2).join(' ')}"` : ''}${a < 1 ? ` stroke-opacity="${a}"` : ''}/>`); }
+    text(s, x, y, o){ const [c, a] = svgCol(o.c), anc = { left:'start', center:'middle', right:'end' }[o.a || 'left'];
+      this.o.push(`<text x="${n2(x)}" y="${n2(y)}" font-family='${(o.f || UI).replace(/'/g, '')}' font-size="${n2(o.s)}" font-weight="${o.w || 400}" fill="${c}"${a < 1 ? ` fill-opacity="${a}"` : ''} text-anchor="${anc}" dominant-baseline="central"${o.r ? ` transform="rotate(${o.r * 180 / Math.PI} ${n2(x)} ${n2(y)})"` : ''}>${esc(s)}</text>`); }
+    circle(x, y, r, fill){ this.o.push(`<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${fill}"/>`); }
+    clip(x, y, w, h){ const id = 'c' + (this.k++); this.o.push(`<clipPath id="${id}"><rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"/></clipPath><g clip-path="url(#${id})">`); }
+    unclip(){ this.o.push('</g>'); }
+    done(){ return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${this.W}" height="${this.H}" viewBox="0 0 ${this.W} ${this.H}">\n${this.o.join('\n')}\n</svg>`; }
+  }
+  // ---------- วาด 1 กราฟลงกรอบ R ----------
+  // o: x0,x1,y0,y1, T(ธีม), fs, res, xOff, xTicks, series[{a,xk,get,c,w,dash,alpha}], band{lo,hi,c}, vl[{x,c,t,w,dash}], hl[{y,c,dash}]
+  function plot(P, R, o){
+    const fs = o.fs || 1, T = o.T, off = o.xOff || 0;
+    if (T.plot) P.rect(R.x, R.y, R.w, R.h, T.plot, 8 * fs);
+    const X = v => R.x + (v - o.x0) / (o.x1 - o.x0) * R.w, Y = v => R.y + (1 - (v - o.y0) / (o.y1 - o.y0)) * R.h;
+    const ys = nice(o.y1 - o.y0, Math.max(2, Math.round(R.h / (48 * fs)))), yd = decs(ys);
+    for (let v = Math.ceil(o.y0 / ys) * ys; v <= o.y1 + ys * 1e-6; v += ys){ const y = Y(v); P.path([R.x, y, R.x + R.w, y], T.grid, fs); P.text((Math.abs(v) < ys * 1e-6 ? 0 : v).toFixed(yd), R.x - 8 * fs, y, { s:11.5 * fs, c:T.tick, a:'right', f:NUM }); }
+    const xs = nice(o.x1 - o.x0, Math.max(2, Math.round(R.w / (92 * fs)))), xd = decs(xs);
+    for (let v = Math.ceil((o.x0 - off) / xs) * xs; v <= o.x1 - off + xs * 1e-6; v += xs){ const x = X(v + off); P.path([x, R.y, x, R.y + R.h], T.grid, fs); if (o.xTicks !== false) P.text((Math.abs(v) < xs * 1e-6 ? 0 : v).toFixed(xd), x, R.y + R.h + 13 * fs, { s:11.5 * fs, c:T.tick, a:'center', f:NUM }); }
+    if (o.y0 < 0 && o.y1 > 0) P.path([R.x, Y(0), R.x + R.w, Y(0)], T.zero, fs);
+    P.clip(R.x, R.y, R.w, R.h);
+    if (o.band){ const b = o.band, y1 = Y(b.hi), y2 = Y(b.lo); P.rect(R.x, y1, R.w, y2 - y1, b.fill || 'rgba(52,211,153,.10)'); P.path([R.x, y1, R.x + R.w, y1], b.c, 1.3 * fs, [6 * fs, 5 * fs]); P.path([R.x, y2, R.x + R.w, y2], b.c, 1.3 * fs, [6 * fs, 5 * fs]); }
+    for (const h of o.hl || []) P.path([R.x, Y(h.y), R.x + R.w, Y(h.y)], h.c, (h.w || 1.4) * fs, (h.dash || [6, 5]).map(d => d * fs));
+    for (const v of o.vl || []){ if (v.x < o.x0 || v.x > o.x1) continue; const x = X(v.x); P.path([x, R.y, x, R.y + R.h], v.c, (v.w || 1.2) * fs, (v.dash || [4, 4]).map(d => d * fs)); }
+    for (const s of o.series) P.path(trace(s.a, s.xk, s.get, o.x0, o.x1, X, Y, o.res || 1), s.c, (s.w || 1.8) * fs, s.dash && s.dash.map(d => d * fs), s.alpha);
+    P.unclip();
+    for (const v of o.vl || []){ if (!v.t || v.x < o.x0 || v.x > o.x1) continue; const x = X(v.x), rt = x > R.x + R.w * .78; P.text(v.t, x + (rt ? -7 : 7) * fs, R.y + 13 * fs, { s:11.5 * fs, c:v.c, a:rt ? 'right' : 'left', w:600 }); }
+    if (T.frame){ const f = T.frame; P.path([R.x, R.y, R.x + R.w, R.y, R.x + R.w, R.y + R.h, R.x, R.y + R.h, R.x, R.y], f, fs); }
+    return { X, Y };
+  }
+
+  // ---------- กลุ่มกราฟที่ใช้แกนเวลาร่วมกัน ----------
+  class Group {
+    constructor(o){ Object.assign(this, { xk:'t', live:false, span:15, defSpan:15, follow:false, x0:0, x1:1, anchor:0, cursor:null, hover:null, tool:'pan', panY:false, plots:[], L:58, onView(){}, tip:null }, o); this.q = false; this.follow = this.live; }
+    arrays(){ const out = []; for (const p of this.plots) for (const s of p.series()) out.push(s.a); return out; }
+    ext(){ let a = Infinity, b = -Infinity; for (const arr of this.arrays()){ if (!arr || !arr.length) continue; for (let i = 0; i < arr.length; i++) if (arr[i]){ a = Math.min(a, arr[i][this.xk]); break; } for (let i = arr.length - 1; i >= 0; i--) if (arr[i]){ b = Math.max(b, arr[i][this.xk]); break; } } return isFinite(a) ? [a, b] : [0, 1]; }
+    sync(){ if (this.live && this.follow){ const [, b] = this.ext(); this.x1 = b; this.x0 = b - this.span; this.anchor = b; } }
+    setX(x0, x1, user){ if (!(x1 - x0 > 0.02)){ const c = (x0 + x1) / 2; x0 = c - .01; x1 = c + .01; } if (user && this.live && this.follow){ this.follow = false; } this.x0 = x0; this.x1 = x1; this.onView(); this.draw(); }
+    zoom(f){ if (this.live && this.follow){ this.span = Math.max(.5, Math.min(600, this.span * f)); this.draw(); return; } const c = (this.x0 + this.x1) / 2; this.setX(c - (c - this.x0) * f, c + (this.x1 - c) * f, true); }
+    goLive(){ this.follow = true; this.span = this.defSpan; this.plots.forEach(p => p.yLock = null); this.onView(); this.draw(); }
+    reset(){ this.plots.forEach(p => p.yLock = null); if (this.live) return this.goLive(); const [a, b] = this.ext(); this.setX(a, Math.max(b, a + 1), false); }
+    draw(){ if (this.q) return; this.q = true; requestAnimationFrame(() => { this.q = false; this.sync(); for (const p of this.plots) p.draw(); }); }
+    xlab(v){ return v - this.anchor; }
+  }
+  class Plot {
+    constructor(el, g, o){ this.el = el; this.cv = el.querySelector('canvas'); this.tipEl = el.querySelector('.tip'); this.g = g; this.o = o; this.yLock = null; this.off = new Set(o.off || []); g.plots.push(this); this.bind(); }
+    series(){ return this.o.series().filter(s => !this.off.has(s.key)); }
+    area(){ const w = this.cv.clientWidth, h = this.cv.clientHeight; return { w, h, R:{ x:this.g.L, y:10, w:Math.max(10, w - this.g.L - 14), h:Math.max(10, h - 10 - 28) } }; }
+    yRange(){ if (this.yLock) return this.yLock; return this.o.auto(this.series(), this.g.x0, this.g.x1, this); }
+    draw(){
+      const { w, h, R } = this.area(); if (w < 20 || h < 20) return;
+      const dpr = window.devicePixelRatio || 1;
+      if (this.cv.width !== Math.round(w * dpr) || this.cv.height !== Math.round(h * dpr)){ this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr); }
+      const ctx = this.cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      const P = new CP(ctx), g = this.g, [y0, y1] = this.yRange(), T = THEMES.screen;
+      const refs = this.o.refs ? this.o.refs(this.off, 'dark') : {};
+      const { X, Y } = plot(P, R, { x0:g.x0, x1:g.x1, y0, y1, T, fs:1, res:dpr, xOff:g.live ? g.anchor : 0, series:this.series(), ...refs });
+      // crosshair + จุดบนเส้น
+      if (g.cursor != null && g.cursor >= g.x0 && g.cursor <= g.x1){
+        const cx = X(g.cursor); P.path([cx, R.y, cx, R.y + R.h], T.cross, 1, [3, 3]);
+        for (const s of this.series()){ const p = nearest(s.a, s.xk, g.cursor); if (!p) continue; const v = s.get(p); if (v == null || !isFinite(v) || v < y0 || v > y1) continue; P.circle(X(p[s.xk]), Y(v), 4.5, s.c, '#0E1126', 2); }
+        if (g.hover === this && this.hy > R.y && this.hy < R.y + R.h){ P.path([R.x, this.hy, R.x + R.w, this.hy], T.cross, 1, [3, 3]); const yv = y1 - (this.hy - R.y) / R.h * (y1 - y0), lab = fmt(yv, Math.abs(y1 - y0) < 10 ? 2 : 1); const tw = measure(lab, 11, 600, NUM) + 12; P.rect(R.x - tw - 2, this.hy - 10, tw, 20, '#527CFF', 6); P.text(lab, R.x - 8, this.hy, { s:11, c:'#fff', a:'right', w:600, f:NUM }); }
+      }
+      if (this.box){ const [ax, ay, bx, by] = this.box; ctx.save(); ctx.fillStyle = 'rgba(82,124,255,.14)'; ctx.strokeStyle = 'rgba(140,170,255,.9)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2; ctx.fillRect(Math.min(ax, bx), Math.min(ay, by), Math.abs(bx - ax), Math.abs(by - ay)); ctx.strokeRect(Math.min(ax, bx) + .5, Math.min(ay, by) + .5, Math.abs(bx - ax), Math.abs(by - ay)); ctx.restore(); }
+      this.renderTip(R);
+    }
+    renderTip(R){
+      const g = this.g, t = this.tipEl; if (!t) return;
+      if (g.hover !== this || g.cursor == null || !g.tip){ t.style.display = 'none'; return; }
+      const html = g.tip(g.cursor); if (!html){ t.style.display = 'none'; return; }
+      t.innerHTML = html; t.style.display = 'block';
+      const tw = t.offsetWidth, th = t.offsetHeight, W = this.el.clientWidth, H = this.el.clientHeight;
+      let x = this.hx + 16, y = this.hy - th / 2; if (x + tw > W - 6) x = this.hx - tw - 16; y = Math.max(6, Math.min(H - th - 6, y));
+      t.style.left = x + 'px'; t.style.top = y + 'px';
+    }
+    bind(){
+      const cv = this.cv, g = this.g, ptr = new Map();
+      const pos = e => { const r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top }; };
+      const tAt = (px, x0, x1) => { const R = this.area().R; return x0 + (px - R.x) / R.w * (x1 - x0); };
+      cv.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        cv.setPointerCapture(e.pointerId); const p = pos(e); ptr.set(e.pointerId, p);
+        if (ptr.size === 2){ const [a, b] = [...ptr.values()]; this.pinch = { d:Math.max(20, Math.abs(a.x - b.x)), x0:g.x0, x1:g.x1, c:tAt((a.x + b.x) / 2, g.x0, g.x1) }; this.drag = null; this.box = null; return; }
+        this.drag = { x:p.x, y:p.y, x0:g.x0, x1:g.x1, yr:this.yRange(), mode:g.tool, moved:false };
+        this.el.classList.add('dragging');
+      });
+      cv.addEventListener('pointermove', e => {
+        const p = pos(e); if (ptr.has(e.pointerId)) ptr.set(e.pointerId, p);
+        const R = this.area().R;
+        if (this.pinch && ptr.size === 2){ const [a, b] = [...ptr.values()], f = this.pinch.d / Math.max(20, Math.abs(a.x - b.x)), c = this.pinch.c; g.setX(c - (c - this.pinch.x0) * f, c + (this.pinch.x1 - c) * f, true); return; }
+        const D = this.drag;
+        if (D){
+          const dx = p.x - D.x, dy = p.y - D.y; if (Math.abs(dx) + Math.abs(dy) > 3) D.moved = true;
+          if (D.mode === 'pan' && D.moved){ const dt = dx / R.w * (D.x1 - D.x0); g.setX(D.x0 - dt, D.x1 - dt, true); if (g.panY){ const dv = dy / R.h * (D.yr[1] - D.yr[0]); this.yLock = [D.yr[0] + dv, D.yr[1] + dv]; } }
+          if (D.mode === 'box' && D.moved){ this.box = [D.x, D.y, p.x, p.y]; g.draw(); }
+          return;
+        }
+        g.cursor = tAt(p.x, g.x0, g.x1); g.hover = this; this.hx = p.x; this.hy = p.y; g.draw();
+      });
+      const end = e => {
+        ptr.delete(e.pointerId); if (ptr.size < 2) this.pinch = null;
+        const D = this.drag; this.drag = null; this.el.classList.remove('dragging');
+        if (D && D.mode === 'box' && this.box){ const [ax, ay, bx, by] = this.box, R = this.area().R; this.box = null;
+          if (Math.abs(bx - ax) > 6) g.setX(tAt(Math.min(ax, bx), D.x0, D.x1), tAt(Math.max(ax, bx), D.x0, D.x1), true);
+          if (Math.abs(by - ay) > 6){ const v = py => D.yr[1] - (py - R.y) / R.h * (D.yr[1] - D.yr[0]); this.yLock = [v(Math.max(ay, by)), v(Math.min(ay, by))]; }
+          g.draw(); }
+      };
+      cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+      cv.addEventListener('pointerleave', () => { if (!this.drag){ g.cursor = null; g.hover = null; g.draw(); } });
+      cv.addEventListener('wheel', e => {
+        e.preventDefault(); const p = pos(e), R = this.area().R, f = Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .0035);
+        if (e.shiftKey){ const yr = this.yRange(), vc = yr[1] - (p.y - R.y) / R.h * (yr[1] - yr[0]); this.yLock = [vc - (vc - yr[0]) * f, vc + (yr[1] - vc) * f]; g.draw(); return; }
+        const c = tAt(p.x, g.x0, g.x1); g.setX(c - (c - g.x0) * f, c + (g.x1 - c) * f, true);
+      }, { passive:false });
+      cv.addEventListener('dblclick', () => g.reset());
+    }
+  }
+  // ---------- export: วาดใหม่ทั้งภาพตามความละเอียดที่เลือก ----------
+  // L: { theme, title, meta[], legend[{name,c,dash,band}], xlab, x0,x1,xOff, plots[{ylab, y0,y1, series, band, vl, hl, h}] }
+  function compose(P, W, H, L){
+    const T = THEMES[L.theme], fs = Math.max(.62, H / 1080), m = 44 * fs;
+    if (T.bg) P.rect(0, 0, W, H, T.bg);
+    let y = m;
+    P.text(L.title, m, y + 14 * fs, { s:30 * fs, w:600, c:T.title }); y += 40 * fs;
+    for (const line of L.meta || []){ P.text(line, m, y + 10 * fs, { s:16.5 * fs, c:T.sub }); y += 27 * fs; }
+    // legend
+    y += 14 * fs; let lx = m; const ls = 15.5 * fs;
+    for (const it of L.legend){ const tw = measure(it.name, ls, 400) + 44 * fs; if (lx + tw > W - m){ lx = m; y += 28 * fs; }
+      if (it.band) P.rect(lx, y - 6 * fs, 24 * fs, 12 * fs, it.fill || 'rgba(52,211,153,.18)'); if (it.band || it.dash) P.path([lx, y, lx + 24 * fs, y], it.c, 2.6 * fs, (it.dash || [5, 4]).map(d => d * fs)); else P.path([lx, y, lx + 24 * fs, y], it.c, 3.2 * fs);
+      P.text(it.name, lx + 32 * fs, y, { s:ls, c:T.sub }); lx += tw + 14 * fs; }
+    y += 26 * fs;
+    // plots
+    const left = m + 36 * fs + 66 * fs, right = W - m, xlabH = 52 * fs, gap = 30 * fs, n = L.plots.length;
+    const avail = H - y - m - xlabH - gap * (n - 1), tot = L.plots.reduce((s, p) => s + (p.h || 1), 0);
+    let last;
+    L.plots.forEach((pl, i) => {
+      const h = avail * (pl.h || 1) / tot, R = { x:left, y, w:right - left, h };
+      plot(P, R, { x0:L.x0, x1:L.x1, y0:pl.y0, y1:pl.y1, T, fs:fs * 1.15, res:1, xOff:L.xOff || 0, series:pl.series, band:pl.band, vl:pl.vl, hl:pl.hl });
+      P.text(pl.ylab, m + 12 * fs, y + h / 2, { s:16 * fs, c:T.sub, a:'center', r:-Math.PI / 2, w:500 });
+      y += h + gap; last = R;
+    });
+    P.text(L.xlab, last.x + last.w / 2, last.y + last.h + 40 * fs, { s:16 * fs, c:T.sub, a:'center', w:500 });
+    if (L.foot) P.text(L.foot, W - m, H - m / 2, { s:12 * fs, c:T.tick, a:'right' });
+  }
+  function toPNG(W, H, L){ const c = document.createElement('canvas'); c.width = W; c.height = H; compose(new CP(c.getContext('2d')), W, H, L); return c; }
+  function toSVG(W, H, L){ const p = new SP(W, H); compose(p, W, H, L); return p.done(); }
+  // PDF หน้าเดียว ใส่ภาพ JPEG ความละเอียดสูง (ไม่ต้องใช้ไลบรารี)
+  async function toPDF(W, H, L){
+    const c = toPNG(W, H, { ...L, theme:L.theme === 'transparent' ? 'white' : L.theme });
+    const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .95))).arrayBuffer());
+    const pw = 842, ph = Math.round(842 * H / W), enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const add = b => { const u = typeof b === 'string' ? enc.encode(b) : b; parts.push(u); len += u.length; };
+    const obj = (n, s) => { offs[n] = len; add(`${n} 0 obj\n${s}\nendobj\n`); };
+    add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+    offs[4] = len; add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); add(jpg); add('\nendstream\nendobj\n');
+    const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`; obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    const xr = len; add(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map(i => String(offs[i]).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+    return new Blob(parts, { type:'application/pdf' });
+  }
+  return { Group, Plot, nearest, toPNG, toSVG, toPDF, palOf, THEMES };
+})();
+
+// =====================================================================
+//  ข้อมูลจำลองสำหรับ preview เท่านั้น (ตัวจริงใช้ข้อมูลจาก /api/state)
+// =====================================================================
+const G = 9.81;
+function ampOf(th, om, w0){ const a = Math.sin(th / 2), b = om / (2 * w0); return 2 * Math.asin(Math.min(.9999, Math.sqrt(a * a + b * b))) * 57.29578; }
+function simRun(o){                       // วิ่งไป-กลับ / หยุดแกว่ง แบบคร่าว ๆ ไว้โชว์หน้าตาเท่านั้น
+  const L = o.L, w0 = Math.sqrt(G / L), Tp = 2 * Math.PI / w0, A = 15, B = 310, d = B - A, dt = .02, sub = 8, h = dt / sub;
+  const segs = []; let tc = 0;
+  if (!o.damp){ const acc = o.mode ? o.v / Tp : o.a, ta = o.v / acc, tcv = Math.max(0, (d - o.v * ta) / o.v), T = 2 * ta + tcv;
+    for (let i = 0; i < o.trips * 2; i++){ segs.push({ t0:tc, T, ta, tcv, acc, s:i % 2 ? -1 : 1, x0:i % 2 ? B : A }); tc += T + (i < o.trips * 2 - 1 ? o.dwell : 0); } }
+  const tEnd = tc, ze = o.mode ? (o.damp ? .2 : .16) : .012;
+  function cart(t){ for (let k = 0; k < segs.length; k++){ const S = segs[k]; if (t < S.t0) return { x:S.x0, v:0, a:0, leg:k | 128 }; if (t <= S.t0 + S.T){ const u = t - S.t0; let px, pv, pa; if (u < S.ta){ px = .5 * S.acc * u * u; pv = S.acc * u; pa = S.acc; } else if (u < S.ta + S.tcv){ px = .5 * S.acc * S.ta * S.ta + o.v * (u - S.ta); pv = o.v; pa = 0; } else { const ud = S.T - u; px = d - .5 * S.acc * ud * ud; pv = S.acc * ud; pa = -S.acc; } return { x:S.x0 + S.s * px, v:S.s * pv, a:S.s * pa, leg:(k + 1) | (S.s < 0 ? 64 : 0) }; } } const S = segs[segs.length - 1]; return { x:S ? (S.s > 0 ? B : A) : 160, v:0, a:0, leg:0 }; }
+  let th = o.a0 * Math.PI / 180, om = 0, xd = 0; const pts = [];
+  for (let k = 0; k * dt <= o.dur; k++){
+    const t = k * dt; let c = o.damp ? { x:160, v:0, a:0, leg:0 } : cart(t);
+    for (let j = 0; j < sub; j++){ const al = -w0 * w0 * Math.sin(th) - 2 * ze * w0 * om - (c.a / 1000) / L * Math.cos(th); om += al * h; th += om * h; }
+    if (o.mode) xd = (o.damp ? 140 : 40) * th;
+    pts.push({ rt:t, t, x:c.x + xd, v:c.v, th:th * 57.29578, om:om * 57.29578, amp:ampOf(th, om, w0), a:c.a, st:t < tEnd ? 4 : 5, leg:c.leg, thy:.35 * Math.exp(-t / 25) * Math.sin(w0 * 1.03 * t + 1), ampy:.35 * Math.exp(-t / 25) });
+  }
+  return pts;
+}
+const runs = new Map();
+const mk = (id, mode, damp, mass, rope, trips, a0, dur) => { const R = { id, mode, damp, mass, rope, trial:1, trips, thr:1, ends:damp ? null : [15, 310], tgt:damp ? 160 : null, pts:simRun({ L:(rope + 25) / 1000, mode, damp, trips, a0, v:52.7, a:800, dwell:.66, dur }) }; runs.set(id, R); return R; };
+mk(19, 0, 0, 500, 200, 2, 0.2, 40); mk(20, 1, 0, 500, 200, 2, 0.2, 30); mk(21, 0, 0, 500, 200, 2, 20, 45); let curRun = mk(22, 1, 0, 500, 200, 2, 20, 30);
+mk(23, 0, 1, 500, 200, 0, 15, 40); mk(24, 1, 1, 500, 200, 0, 15, 8);
+
+// ข้อมูลสดจำลอง 50 Hz (ตัวจริง: แต่ละจุดมาจาก j.s ของ /api/state ไม่แตะอัตราเดิม)
+const live = []; const LIVE_KEEP_S = 600;
+const LS = { th:.14, om:0, x:15, v:0, a:0, t:0, ph:0, pt:0, L:.225 };
+function liveStep(){
+  const S = LS, dt = .02, w0 = Math.sqrt(G / S.L); S.t += dt; S.pt += dt;
+  const A = 15, B = 310, vm = 52.7, am = 800;
+  if (S.ph === 0 && S.pt > 5){ S.ph = 1; S.pt = 0; S.dir = S.x < 160 ? 1 : -1; }
+  if (S.ph === 1){ const tgt = S.dir > 0 ? B : A, rem = (tgt - S.x) * S.dir; let a = 0; if (rem <= S.v * S.v / (2 * am) * S.dir * S.dir + .2 && Math.abs(S.v) > 1) a = -am * S.dir; else if (Math.abs(S.v) < vm) a = am * S.dir; S.a = a; S.v += a * dt; if (Math.abs(S.v) > vm) S.v = vm * S.dir; S.x += S.v * dt; if ((S.x - tgt) * S.dir >= 0 || (Math.abs(S.v) < 2 && rem < 2)){ S.x = tgt; S.v = 0; S.a = 0; S.ph = 2; S.pt = 0; } }
+  else if (S.ph === 2){ S.a = 0; if (S.pt > 1){ S.ph = 0; S.pt = 0; } }
+  for (let j = 0; j < 8; j++){ const h = dt / 8, al = -w0 * w0 * Math.sin(S.th) - .02 * w0 * S.om - (S.a / 1000) / S.L * Math.cos(S.th); S.om += al * h; S.th += S.om * h; }
+  if (S.ph === 0 && ampOf(S.th, S.om, w0) < 1.2 && S.pt > 2) S.om += .9;
+  live.push({ t:S.t, rt:S.t, x:S.x, v:S.v, th:S.th * 57.29578, om:S.om * 57.29578, amp:ampOf(S.th, S.om, w0), a:S.a, st:S.ph === 1 ? 1 : 0, leg:0, thy:.25 * Math.sin(w0 * 1.03 * S.t), ampy:.25 });
+  while (live.length && live[0].t < S.t - LIVE_KEEP_S) live.shift();
+}
+for (let i = 0; i < 50 * 40; i++) liveStep();
+setInterval(() => { liveStep(); mainG.draw(); }, 20);
+
+// =====================================================================
+//  กราฟหลัก (Dashboard): θ + x ใช้แกนเวลาร่วมกัน
+// =====================================================================
+let view = 'live';
+const P0 = GC.palOf('dark');
+const srcArr = () => view === 'live' ? live : curRun.pts;
+const mainG = new GC.Group({ xk:'t', live:true, span:15, defSpan:15, L:58,
+  onView(){ $('#rvMain').classList.toggle('on', this.live && !this.follow); $$('#tbMain [data-act="live"]').forEach(b => b.classList.toggle('on', this.live && this.follow)); },
+  tip(t){ const p = GC.nearest(srcArr(), this.xk, t); if (!p) return '';
+    const tr = this.live ? p.t - this.anchor : p.rt, rows = [['θ', p.th, '°', P0.th, 2], ['แอมพลิจูด', p.amp, '°', P0.amp, 2], ['ขวางราง Y', p.thy, '°', P0.thy, 2], ['ตำแหน่ง x', p.x, 'mm', P0.x, 1], ['ความเร็ว v', p.v, 'mm/s', '#38BDF8', 1]];
+    const tg = view === 'run' ? (curRun.ends || [curRun.tgt]) : null;
+    return `<div class="tt">t = ${fmt(tr, 2)} s${this.live ? ' <span style="color:#7D87AC;font-weight:400">(จากล่าสุด)</span>' : ''}</div>` + rows.map(r => `<div class="r"><i style="background:${r[3]}"></i><span>${r[0]}</span><b>${fmt(r[1], r[4])} ${r[2]}</b></div>`).join('') + (tg ? `<div class="r"><i style="background:${P0.tgt}"></i><span>เป้าหมาย</span><b>${tg.map(v => fmt(v, 0)).join(' / ')} mm</b></div>` : ''); } });
+const SER_TH = [
+  { key:'thy', name:'ขวางราง Y (°) รถคุมไม่ได้', c:P0.thy, w:1, get:p => p.thy },
+  { key:'amp', name:'แอมพลิจูด (°)', c:P0.amp, w:1.5, dash:[6, 4], get:p => p.amp },
+  { key:'th', name:'θ มุมแกว่ง (°)', c:P0.th, w:2, get:p => p.th } ];
+const plTh = new GC.Plot($('#plTh'), mainG, {
+  series:() => SER_TH.map(s => ({ ...s, a:srcArr(), xk:mainG.xk })),
+  refs:(off, th) => { if (view !== 'run') return {}; const P = GC.palOf(th), R = curRun, pts = R.pts, legs = [];
+    for (let i = 1; i < pts.length; i++) if (pts[i].leg && (pts[i].leg & 127) !== (pts[i - 1].leg & 127)) legs.push({ x:pts[i].rt, c:P.leg, dash:[2, 4] });
+    const pk = R.damp ? null : pts.find(p => p.st === 5);
+    return { band:off.has('thr') ? null : { lo:-R.thr, hi:R.thr, c:P.thr }, vl:legs.concat(pk && !off.has('park') ? [{ x:pk.rt, c:P.park, t:R.trips ? 'จอดสุดท้าย' : 'ถึงเป้า', dash:[6, 4], w:1.4 }] : []) }; },
+  auto:(ser, x0, x1) => { let m = 2; for (const s of ser){ const a = s.a, i0 = Math.max(0, lbx(a, x0)), i1 = Math.min(a.length, lbx(a, x1) + 1); for (let i = i0; i < i1; i++){ const p = a[i]; if (p){ const v = Math.abs(s.get(p)); if (v > m) m = v; } } } m *= 1.1; return [-m, m]; } });
+const plX = new GC.Plot($('#plX'), mainG, {
+  series:() => [{ key:'x', name:'ตำแหน่ง x (mm)', c:P0.x, w:2, get:p => p.x, a:srcArr(), xk:mainG.xk }],
+  refs:(off, th) => { if (view !== 'run' || off.has('tgt')) return {}; const tg = curRun.ends || [curRun.tgt]; return { hl:tg.map(y => ({ y, c:GC.palOf(th).tgt, dash:[6, 5] })) }; },
+  auto:(ser, x0, x1) => { let lo = Infinity, hi = -Infinity; for (const s of ser){ const a = s.a, i0 = Math.max(0, lbx(a, x0)), i1 = Math.min(a.length, lbx(a, x1) + 1); for (let i = i0; i < i1; i++){ const p = a[i]; if (p){ lo = Math.min(lo, p.x); hi = Math.max(hi, p.x); } } } if (view === 'run') for (const v of (curRun.ends || [curRun.tgt])){ lo = Math.min(lo, v - 5); hi = Math.max(hi, v + 5); } if (!isFinite(lo)){ lo = -10; hi = 10; } if (hi - lo < 20){ const c = (hi + lo) / 2; lo = c - 10; hi = c + 10; } const pd = (hi - lo) * .08; return [lo - pd, hi + pd]; } });
+function lbx(a, v){ const k = mainG.xk; let lo = 0, hi = a.length; while (lo < hi){ const m = (lo + hi) >> 1; if (a[m] && a[m][k] < v) lo = m + 1; else hi = m; } return lo; }
+
+function legend(el, plot, items){
+  el.innerHTML = items.map(it => `<button data-k="${it.key}" class="${plot.off.has(it.key) ? 'off' : ''}"><i class="${it.band ? 'b' : it.dash ? 'd' : ''}" style="border-color:${it.c};${it.band ? `background:${it.c}22` : ''}"></i><span>${it.name}</span></button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; plot.off.has(k) ? plot.off.delete(k) : plot.off.add(k); b.classList.toggle('off'); plot.g.draw(); };
+}
+function renderLegends(){
+  const run = view === 'run';
+  legend($('#lgTh'), plTh, SER_TH.slice().reverse().map(s => ({ key:s.key, name:s.name, c:s.c, dash:s.dash })).concat(run ? [{ key:'thr', name:`เกณฑ์นิ่ง ±${curRun.thr}°`, c:P0.thr, band:1 }, { key:'park', name:'จอดสุดท้าย', c:P0.park, dash:1 }] : []));
+  legend($('#lgX'), plX, [{ key:'x', name:'ตำแหน่ง x (mm)', c:P0.x }].concat(run ? [{ key:'tgt', name:'เป้าหมาย', c:P0.tgt, dash:1 }] : []));
+}
+function setView(v){
+  view = v; $('#vLive').classList.toggle('on', v === 'live'); $('#vRun').classList.toggle('on', v === 'run');
+  mainG.live = v === 'live'; mainG.xk = v === 'live' ? 't' : 'rt'; mainG.cursor = null;
+  $('#mainSub').textContent = v === 'live' ? 'ข้อมูลสด · 50 จุด/วินาที · แกนเวลาเดียวกันทั้ง 2 กราฟ' : `รอบ #${curRun.id} · ไป-กลับ ×${curRun.trips} · ${curRun.mode ? 'เปิด' : 'ปิด'}ระบบ · ${curRun.mass} g · ${curRun.rope / 10} cm · ${curRun.pts.length} จุด`;
+  renderLegends(); mainG.reset();
+}
+$('#vLive').onclick = () => setView('live'); $('#vRun').onclick = () => setView('run');
+
+// ---- toolbar (ใช้ร่วมกันทั้งกราฟหลักและกราฟเทียบ) ----
+function bindToolbar(tb, g, card, exportWhich){
+  tb.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tool){ g.tool = b.dataset.tool; tb.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x === b)); g.plots.forEach(p => p.el.classList.toggle('pan', g.tool === 'pan')); return; }
+    const a = b.dataset.act;
+    if (a === 'live'){ if (view !== 'live') setView('live'); else g.goLive(); }
+    if (a === 'pany'){ g.panY = !g.panY; b.classList.toggle('on', g.panY); }
+    if (a === 'zin') g.zoom(1 / 1.5); if (a === 'zout') g.zoom(1.5); if (a === 'reset') g.reset();
+    if (a === 'max') toggleMax(card, b);
+    if (a === 'export') openExport(exportWhich);
+    if (a === 'csv') toast('ตัวจริง: ดาวน์โหลด CSV กราฟรอบล่าสุด รูปแบบเดิมทุกคอลัมน์');
+  });
+  g.plots.forEach(p => p.el.classList.add('pan'));
+}
+$('#rvMain').addEventListener('click', e => { if (e.target.closest('[data-act="live"]')) mainG.goLive(); });
+function toggleMax(card, b){
+  const on = !card.classList.contains('max'); card.classList.toggle('max', on); document.body.classList.toggle('has-max', on);
+  b.innerHTML = `<svg class="ic"><use href="#i-${on ? 'min' : 'max'}"/></svg>`; b.dataset.tip = on ? 'ย่อกลับ' : 'ขยายเต็มจอ';
+  requestAnimationFrame(() => { mainG.draw(); cmpG.draw(); });
+}
+$('#scrim').onclick = () => { const c = $('.chart-card.max'); if (c) toggleMax(c, c.querySelector('[data-act="max"]')); };
+bindToolbar($('#tbMain'), mainG, $('#mainCard'), 'main');
+
+// =====================================================================
+//  กราฟเปรียบเทียบหลายรอบ
+// =====================================================================
+let cmpSel = new Set([21, 22]), cmpVar = 'th';
+const cmpG = new GC.Group({ xk:'rt', live:false, L:58,
+  tip(t){ const S = cmpSeries(); if (!S.length) return ''; return `<div class="tt">t = ${fmt(t, 2)} s (นับจากออกตัว)</div>` + S.filter(s => !plCmp.off.has(s.key)).map(s => { const p = GC.nearest(s.a, 'rt', t); const ok = p && Math.abs(p.rt - t) < .1; return `<div class="r"><i style="background:${s.c}"></i><span>${s.name}</span><b>${ok ? fmt(s.get(p), 2) + ' ' + VARU[cmpVar] : '–'}</b></div>`; }).join(''); } });
+const VARU = { th:'°', amp:'°', x:'mm' }, VARN = { th:'มุมแกว่ง θ (°)', amp:'แอมพลิจูด (°)', x:'ตำแหน่ง x (mm)' };
+function cmpSeries(theme){
+  const P = GC.palOf(theme || 'dark'), cnt = [0, 0], dash = [[], [7, 4], [2, 3], [10, 3, 2, 3]];
+  return [...cmpSel].filter(id => runs.has(id)).map(id => { const R = runs.get(id), k = R.mode ? 1 : 0, n = cnt[k]++; return { key:'r' + id, id, name:`#${id} ${R.mode ? 'เปิด' : 'ปิด'}ระบบ ${R.damp ? 'หยุดแกว่ง' : '×' + R.trips} · ${R.mass} g ${R.rope / 10} cm`, c:(k ? P.on : P.off)[n % 4], dash:n >= 4 ? dash[1] : [], w:1.9, a:R.pts, xk:'rt', get:p => p[cmpVar] }; });
+}
+const plCmp = new GC.Plot($('#plCmp'), cmpG, {
+  series:() => cmpSeries(),
+  refs:(off, th) => { if (cmpVar === 'x' || off.has('thr')) return {}; const thr = 1, P = GC.palOf(th); return cmpVar === 'th' ? { band:{ lo:-thr, hi:thr, c:P.thr, fill:'rgba(52,211,153,.06)' } } : { hl:[{ y:thr, c:P.thr }] }; },
+  auto:(ser, x0, x1) => { let lo = Infinity, hi = -Infinity; for (const s of ser) for (const p of s.a){ if (!p || p.rt < x0 || p.rt > x1) continue; const v = s.get(p); lo = Math.min(lo, v); hi = Math.max(hi, v); } if (!isFinite(lo)) return [-2, 2]; if (cmpVar === 'th'){ const m = Math.max(2, Math.abs(lo), Math.abs(hi)) * 1.1; return [-m, m]; } if (cmpVar === 'amp') return [0, Math.max(2, hi) * 1.1]; const pd = Math.max(5, (hi - lo) * .08); return [lo - pd, hi + pd]; } });
+function renderCmp(){
+  const S = cmpSeries(); $('#cmpEmpty').style.display = S.length ? 'none' : 'block'; $('#plCmp').style.display = S.length ? '' : 'none';
+  legend($('#lgCmp'), plCmp, S.map(s => ({ key:s.key, name:s.name, c:s.c, dash:s.dash.length })).concat(cmpVar !== 'x' ? [{ key:'thr', name:'เกณฑ์นิ่ง ±1°', c:P0.thr, band:1 }] : []));
+  $('#nSel').textContent = cmpSel.size; cmpG.reset();
+}
+$('#cmpVar').onclick = e => { const b = e.target.closest('button'); if (!b) return; cmpVar = b.dataset.v; $$('#cmpVar button').forEach(x => x.classList.toggle('on', x === b)); renderCmp(); };
+bindToolbar($('#tbCmp'), cmpG, $('#cmpCard'), 'cmp');
+
+// =====================================================================
+//  ส่งออกกราฟ
+// =====================================================================
+let exFrom = 'main';
+const exOpt = () => { const v = id => $(`#${id} .on`).dataset.v; const [W, H] = v('exRes').split('x').map(Number); return { which:v('exWhich'), range:v('exRange'), fmt:v('exFmt'), W, H, bg:v('exBg'), meta:$('#exMeta').checked }; };
+function thaiDate(ep){ return new Date(ep * 1000).toLocaleString('th-TH', { dateStyle:'medium', timeStyle:'short' }); }
+function layoutOf(o){
+  const P = GC.palOf(o.bg), now = Math.floor(Date.now() / 1000);
+  if (o.which === 'cmp'){
+    const S = cmpSeries(o.bg).filter(s => !plCmp.off.has(s.key)); const ext = cmpG.ext(); const [x0, x1] = o.range === 'view' ? [cmpG.x0, cmpG.x1] : ext;
+    let yr = plCmp.o.auto(S, x0, x1); if (o.range === 'view' && plCmp.yLock) yr = plCmp.yLock;
+    const masses = [...new Set(S.map(s => runs.get(s.id).mass))], ropes = [...new Set(S.map(s => runs.get(s.id).rope))];
+    return { theme:o.bg, title:`เปรียบเทียบ${VARN[cmpVar].replace(/ \(.+\)/, '')} ปิด/เปิดระบบกันแกว่ง`, x0, x1, xlab:'เวลานับจากออกตัว t (s)', foot:'Anti-Sway Crane System',
+      meta:o.meta ? [`${S.length} รอบ · ${masses.length === 1 ? masses[0] + ' g' : 'หลายมวล'} · เชือก ${ropes.length === 1 ? ropes[0] / 10 + ' cm' : 'หลายความยาว'} · เกณฑ์นิ่ง ±1°`] : [],
+      legend:S.map(s => ({ name:s.name, c:s.c, dash:s.dash.length ? s.dash : null })).concat(cmpVar !== 'x' && !plCmp.off.has('thr') ? [{ name:'เกณฑ์นิ่ง ±1°', c:P.thr, band:1 }] : []),
+      plots:[{ ylab:VARN[cmpVar], y0:yr[0], y1:yr[1], series:S, ...plCmp.o.refs(plCmp.off, o.bg) }],
+      file:`AntiSway_Comparison_${masses.length === 1 ? masses[0] + 'g' : 'Mixed'}_${ropes.length === 1 ? ropes[0] / 10 + 'cm' : 'Mixed'}` };
+  }
+  const run = view === 'run', R = curRun, [e0, e1] = mainG.ext();
+  const [x0, x1] = o.range === 'view' ? [mainG.x0, mainG.x1] : [e0, e1];
+  const xOff = run ? 0 : (o.range === 'view' ? mainG.anchor : e1);
+  const thS = plTh.series().map(s => ({ ...s, c:P[s.key] })), xS = plX.series().map(s => ({ ...s, c:P.x }));
+  const yTh = o.range === 'view' && plTh.yLock ? plTh.yLock : plTh.o.auto(thS, x0, x1), yX = o.range === 'view' && plX.yLock ? plX.yLock : plX.o.auto(xS, x0, x1);
+  const pTh = { ylab:'มุมแกว่ง θ (°)', y0:yTh[0], y1:yTh[1], series:thS, h:1.55, ...plTh.o.refs(plTh.off, o.bg) }, pX = { ylab:'ตำแหน่งรถ x (mm)', y0:yX[0], y1:yX[1], series:xS, h:1, ...plX.o.refs(plX.off, o.bg) };
+  const lgTh = thS.slice().reverse().map(s => ({ name:s.name, c:s.c, dash:s.dash })).concat(run && !plTh.off.has('thr') ? [{ name:`เกณฑ์นิ่ง ±${R.thr}°`, c:P.thr, band:1 }] : []).concat(run && !plTh.off.has('park') ? [{ name:'จอดสุดท้าย', c:P.park, dash:[6, 4] }] : []);
+  const lgX = xS.map(s => ({ name:s.name, c:s.c })).concat(run && !plX.off.has('tgt') ? [{ name:'เป้าหมาย', c:P.tgt, dash:[6, 5] }] : []);
+  const plots = o.which === 'th' ? [pTh] : o.which === 'x' ? [pX] : [pTh, pX], legend = o.which === 'th' ? lgTh : o.which === 'x' ? lgX : lgTh.concat(lgX);
+  const title = o.which === 'th' ? 'มุมแกว่งของลูกตุ้ม θ เทียบเวลา' : o.which === 'x' ? 'ตำแหน่งรถ x เทียบเวลา' : 'มุมแกว่งลูกตุ้มและตำแหน่งรถ เทียบเวลา';
+  const rr = results.find(x => x.run === R.id);            // วันเวลา/ครั้งที่ มาจากผลของรอบนั้นจริง (ไม่มีผล = ไม่ใส่)
+  const meta = !o.meta ? [] : run ? [`Run #${R.id}${rr ? ' (ครั้งที่ ' + rr.tr + ')' : ''} · Anti-Sway: ${R.mode ? 'เปิด (ON)' : 'ปิด (OFF)'} · ${R.damp ? 'หยุดแกว่งอยู่กับที่' : 'วิ่งไป-กลับ ×' + R.trips} · มวล ${R.mass} g · เชือก ${R.rope / 10} cm${rr ? ' · ' + thaiDate(rr.ep) : ''}`] : [`ข้อมูลสด (ไม่ได้อยู่ในรอบทดลอง) · บันทึกเมื่อ ${thaiDate(now)}`];
+  return { theme:o.bg, title, meta, legend, plots, x0, x1, xOff, xlab:run ? 'เวลานับจากออกตัว t (s)' : 'เวลา t (s) · 0 = ล่าสุด', foot:'Anti-Sway Crane System',
+    file:run ? `AntiSway_${R.mode ? 'ON' : 'OFF'}_${R.mass}g_${R.rope / 10}cm_Run${String(R.id).padStart(2, '0')}${o.which === 'both' ? '' : '_' + (o.which === 'th' ? 'Theta' : 'X')}` : `AntiSway_Live_${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}` };
+}
+function exPreview(){
+  const o = exOpt(), L = layoutOf(o), c = GC.toPNG(o.W, o.H, L), pv = $('#exPv');
+  pv.width = 960; pv.height = 540; const g = pv.getContext('2d'); g.clearRect(0, 0, 960, 540); g.drawImage(c, 0, 0, 960, 540);
+  $('#exName').textContent = 'ชื่อไฟล์: ' + L.file + '.' + o.fmt + (o.fmt === 'png' || o.fmt === 'pdf' ? `  ·  ${o.W}×${o.H} px` : '');
+  $('#exRes').style.opacity = o.fmt === 'svg' || o.fmt === 'csv' ? .45 : 1;
+}
+function openExport(from){
+  exFrom = from; $$('#exWhich button').forEach(b => { const cmp = b.dataset.v === 'cmp'; b.disabled = cmp ? !cmpSel.size : from === 'cmp'; });
+  const want = from === 'cmp' ? 'cmp' : 'both'; $$('#exWhich button').forEach(b => b.classList.toggle('on', b.dataset.v === want));
+  $('#dlgExp').classList.add('on'); document.fonts.ready.then(exPreview);
+}
+$('#dlgExp').addEventListener('click', e => {
+  if (e.target === e.currentTarget || e.target.closest('[data-x="close"]')){ $('#dlgExp').classList.remove('on'); return; }
+  const b = e.target.closest('.seg button'); if (b && !b.disabled){ b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); exPreview(); }
+});
+$('#exMeta').onchange = exPreview;
+function saveBlob(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
+$('#exGo').onclick = async () => {
+  const o = exOpt(), L = layoutOf(o), name = L.file + '.' + o.fmt;
+  if (o.fmt === 'png') GC.toPNG(o.W, o.H, L).toBlob(b => saveBlob(b, name), 'image/png');
+  if (o.fmt === 'svg') saveBlob(new Blob([GC.toSVG(1600, 900, L)], { type:'image/svg+xml' }), name);
+  if (o.fmt === 'pdf') saveBlob(await GC.toPDF(o.W, o.H, L), name);
+  if (o.fmt === 'csv') toast('ตัวจริง: CSV ช่วงที่เลือก ใช้คอลัมน์เดิมของ "CSV กราฟรอบล่าสุด"');
+  toast('บันทึก ' + name);
+};
+
+// =====================================================================
+//  ตารางผล (ตัวอย่าง) — ค้นหา / กรอง / เรียง ทำในเบราว์เซอร์อย่างเดียว
+// =====================================================================
+const ENDN = ['นิ่งแล้ว', 'หมดเวลา', 'กด STOP', 'ชนขอบ', 'เซนเซอร์', 'ไม่นิ่งก่อนเริ่ม', 'ชนลิมิตสวิตช์'], ENDC = ['ok', 'wr', 'mu', 'bd', 'bd', 'wr', 'bd'];
+const results = [
+  { i:0, run:15, ep:1766381200, mode:0, damp:0, m:100, r:200, tr:1, d:295, v:52.7, a0:21.2, mm:24.1, ma:6.3, sa:33.6, set:2, st:31.2, tt:57.8, ov:0.4, end:1, n:2, sw:1 },
+  { i:1, run:16, ep:1766381500, mode:1, damp:0, m:100, r:200, tr:1, d:295, v:52.7, a0:20.8, mm:20.8, ma:0.31, sa:1.87, set:1, st:0, tt:25.6, ov:0.2, end:0, n:2, sw:1 },
+  { i:2, run:17, ep:1766382000, mode:1, damp:1, m:100, r:200, tr:1, d:0, v:65, a0:20.1, mm:20.1, ma:0.2, sa:-1, set:1, st:2.04, tt:2.04, ov:19.4, end:0, n:0, sw:0 },
+  { i:3, run:18, ep:1766382400, mode:0, damp:1, m:100, r:200, tr:1, d:0, v:65, a0:19.6, mm:19.6, ma:19.6, sa:-1, set:2, st:36.4, tt:36.4, ov:0, end:1, n:0, sw:0 },
+  { i:4, run:19, ep:1766388000, mode:0, damp:0, m:500, r:200, tr:1, d:295, v:52.7, a0:0.2, mm:7.6, ma:7.4, sa:-1, set:2, st:62.1, tt:89.1, ov:0.6, end:1, n:2, sw:0 },
+  { i:5, run:20, ep:1766388400, mode:1, damp:0, m:500, r:200, tr:1, d:295, v:52.7, a0:0.2, mm:0.62, ma:0.22, sa:-1, set:1, st:0, tt:26.3, ov:0.1, end:0, n:2, sw:0 },
+  { i:6, run:21, ep:1766389200, mode:0, damp:0, m:500, r:200, tr:1, d:295, v:52.7, a0:20.1, mm:22.4, ma:7.1, sa:~~65, set:2, st:60.2, tt:88.4, ov:0.5, end:1, n:2, sw:1 },
+  { i:7, run:22, ep:1766390000, mode:1, damp:0, m:500, r:200, tr:2, d:295, v:52.7, a0:19.6, mm:19.6, ma:0.22, sa:2.12, set:1, st:0, tt:26.3, ov:0.3, end:0, n:2, sw:1 },
+  { i:8, run:23, ep:1766390600, mode:0, damp:1, m:500, r:200, tr:1, d:0, v:65, a0:15.2, mm:15.2, ma:15.2, sa:-1, set:2, st:41.3, tt:41.3, ov:0, end:1, n:0, sw:0 },
+  { i:9, run:24, ep:1766391000, mode:1, damp:1, m:500, r:200, tr:1, d:0, v:65, a0:15.1, mm:15.1, ma:0.3, sa:-1, set:1, st:1.62, tt:1.62, ov:21.8, end:0, n:0, sw:0 },
+  { i:10, run:25, ep:1766391500, mode:1, damp:0, m:500, r:200, tr:3, d:295, v:52.7, a0:0.3, mm:0.9, ma:0.4, sa:-1, set:0, st:-1, tt:-1, ov:0, end:2, n:2, sw:0 },
+];
+results.forEach((r, k) => r.ep = 1797915000 + k * 420);     // preview: เวลาตัวอย่าง (ตัวจริง = r.ep จากบอร์ด)
+let sortK = 'i', sortD = -1;
+const COLS = [
+  ['i', '#', '', 'l', 'g1'], ['ep', 'เวลา', '', 'l', 'g1'], ['kind', 'กรณี', '', 'l', 'g1'], ['m', 'มวล', 'g', '', 'g1'], ['r', 'เชือก', 'cm', '', 'g1'], ['tr', 'ครั้ง', '', '', 'g1'],
+  ['d', 'ระยะ', 'mm', 'gb', 'g2'], ['v', 'v', 'mm/s', '', 'g2'],
+  ['a0', 'ตอนออกตัว', '°', 'gb', 'g3'], ['mm', 'ตอนวิ่ง', '°', '', 'g3'], ['ma', 'ค้างหลังจอด', '°', '', 'g3'],
+  ['sa', 'หยุดแกว่งที่', 's', 'gb', 'g4'], ['st', 'รอนิ่ง', 's', '', 'g4'], ['tt', 'เวลารวม', 's', '', 'g4'],
+  ['ov', 'รถเลยปลาย', 'mm', 'gb', 'g5'], ['end', 'จบเพราะ', '', 'l', 'g5'], ['cmp', 'เทียบ', '', '', 'g5'], ['del', '', '', '', 'g5'] ];
+function renderResults(){
+  const q = $('#fq').value.trim().toLowerCase(), fm = $('#ffM').value, fr = $('#ffR').value, fa = $('#ffA').value, fk = $('#ffK').value;
+  let rows = results.filter(r => (!fm || r.m == fm) && (!fr || r.r == fr) && (fa === '' || r.mode == fa) && (!fk || (fk === 'd') === !!r.damp));
+  rows = rows.map(r => ({ r, txt:`#${r.i + 1} #${r.run} ${r.m} ${r.r / 10} ${ENDN[r.end]} ${r.mode ? 'เปิด on' : 'ปิด off'} ${r.damp ? 'หยุดแกว่ง' : 'ไป-กลับ'}`.toLowerCase() })).filter(x => !q || x.txt.includes(q)).map(x => x.r);
+  rows.sort((a, b) => ((a[sortK] ?? 0) > (b[sortK] ?? 0) ? 1 : (a[sortK] ?? 0) < (b[sortK] ?? 0) ? -1 : 0) * sortD);
+  const grp = `<tr class="g"><th colspan="6">ข้อมูลรอบ</th><th colspan="2" class="gb">การวิ่ง</th><th colspan="3" class="gb">มุมแกว่ง</th><th colspan="3" class="gb">เวลา</th><th colspan="4" class="gb">ผล</th></tr>`;
+  const head = '<tr class="c">' + COLS.map(c => `<th class="${c[3]} ${['cmp', 'del', 'kind'].includes(c[0]) ? '' : 'so'} ${sortK === c[0] ? (sortD > 0 ? 'asc' : 'desc') : ''}" data-k="${c[0]}">${c[1]}${['cmp', 'del', 'kind'].includes(c[0]) ? '' : '<span class="ar">' + (sortK === c[0] && sortD > 0 ? '▲' : '▼') + '</span>'}${c[2] ? `<small>${c[2]}</small>` : ''}</th>`).join('') + '</tr>';
+  const body = rows.map(r => { const has = runs.has(r.run), t = new Date(r.ep * 1000).toLocaleString('th-TH', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit', hour12:false }), est = r.set === 2 ? '~' : '';
+    return `<tr><td class="l num">${r.i + 1}</td><td class="l">${t}</td><td class="l"><span class="bdg ${r.mode ? 'on' : 'off'}">${r.mode ? 'เปิด' : 'ปิด'}</span><span class="bdg ${r.damp ? 'cy' : 'k'}">${r.damp ? 'หยุดแกว่ง' : 'ไป-กลับ ×' + r.n}</span>${r.sw ? '<span class="bdg wr">เริ่มแกว่ง</span>' : ''}</td><td>${r.m}</td><td>${r.r / 10}</td><td>${r.tr}</td>
+      <td class="gb">${r.damp ? '<span class="mu">อยู่กับที่</span>' : '↔' + r.d}</td><td>${r.damp ? '–' : fmt(r.v, 1)}</td><td class="gb">${fmt(r.a0, 1)}</td><td>${r.damp ? '–' : fmt(r.mm, 2)}</td><td>${fmt(r.ma, 2)}</td>
+      <td class="gb">${r.sa >= 0 ? est + fmt(r.sa, 2) : '–'}</td><td>${r.set === 1 ? fmt(r.st, 2) : r.set === 2 ? '~' + fmt(r.st, 1) : '–'}</td><td>${r.tt >= 0 ? est + fmt(r.tt, 1) : '–'}</td>
+      <td class="gb">${fmt(r.ov, 1)}</td><td class="l"><span class="bdg ${ENDC[r.end]}">${ENDN[r.end]}</span></td>
+      <td>${has ? `<input type="checkbox" data-cmp="${r.run}" ${cmpSel.has(r.run) ? 'checked' : ''} style="width:18px;height:18px;accent-color:#527CFF;box-shadow:none">` : '<span class="bdg mu" data-tip="รอบนี้ไม่ได้เปิดหน้าเว็บค้างไว้ตอนทดลอง จึงไม่มีข้อมูลกราฟ (ระบบไม่สร้างข้อมูลแทน)">ไม่มีกราฟ</span>'}</td>
+      <td><button class="btn sm danger" style="height:28px;padding:0 9px">ลบ</button></td></tr>`; }).join('');
+  $('#tblRes').innerHTML = `<thead>${grp}${head}</thead><tbody>${body || '<tr><td colspan="18" class="l empty">ไม่พบผลตามตัวกรอง</td></tr>'}</tbody>`;
+  $('#nRes').textContent = results.length;
+}
+$('#tblRes').addEventListener('click', e => { const th = e.target.closest('th.so'); if (th){ const k = th.dataset.k; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = -1; } renderResults(); } });
+$('#tblRes').addEventListener('change', e => { const c = e.target.closest('[data-cmp]'); if (!c) return; const id = +c.dataset.cmp; c.checked ? cmpSel.add(id) : cmpSel.delete(id); renderCmp(); });
+['#fq', '#ffM', '#ffR', '#ffA', '#ffK'].forEach(s => $(s).addEventListener('input', renderResults));
+$('#btnCmpGo').onclick = () => $('#cmpCard').scrollIntoView({ behavior:'smooth', block:'start' });
+$('#btnClear').onclick = () => toast('ตัวจริง: ถามยืนยันก่อนลบเหมือนเดิม (ปุ่มแยกสีแดงไว้ห่างปุ่มอื่น)');
+
+// gain table (สูตรเดียวกับ gains()/pendOf() เดิม)
+(function(){ const g = (L, w1, z1, w2, z2) => { w2 = Math.min(w2, .8 * w1); return { T:2 * Math.PI / w1, k1:w2 * w2, k2:2 * z1 * w2 * w2 / w1 + 2 * z2 * w2, k3:4 * L * z1 * z2 * w1 * w2, k4:2 * L * z1 * (w1 * w1 - w2 * w2) / w1 }; };
+  let rows = ''; for (const m of [100, 200, 500]) for (const r of [150, 200, 250]){ const l = (r + 5) / 1000, w = Math.sqrt(9.81 / l + .05 / (m / 1000 * l * l)), k = g(l, w, .95, .5, .9), real = m === 500 && r === 200;
+    rows += `<tr><td class="l">${m} g</td><td class="l">${r / 10} cm</td><td>${fmt(k.T, 3)}</td><td>${fmt(l * 1000, 0)}</td><td>${fmt(k.k1, 2)}</td><td>${fmt(k.k2, 2)}</td><td>${fmt(k.k3, 2)}</td><td>${fmt(k.k4, 2)}</td><td class="l">${real ? '<span class="bdg ok">วัดจริง ✓</span>' : '<span class="bdg mu">ค่าเดา</span>'}</td></tr>`; }
+  $('#tblGain').innerHTML = `<thead><tr class="c"><th class="l">มวล</th><th class="l">เชือก</th><th>คาบแกว่ง<small>s</small></th><th>ยาวจริง<small>mm</small></th><th>K1</th><th>K2</th><th>K3</th><th>K4</th><th class="l">ที่มา</th></tr></thead><tbody>${rows}</tbody>`; })();
+
+// logs (ตัวอย่าง)
+const LOGS = [[0, 'B2', 'Board2 บูตเพราะ: ไฟเข้าใหม่'], [0, 'B1', 'B1 192.168.1.98 คุยกับ B2 192.168.1.99 ได้แล้ว'], [0, 'B1', 'MPU6050 OK · คาลิเบรตไจโรแล้ว bias −0.08 °/s'], [0, 'B1', 'Back to origin: เจอ HOME ตั้งศูนย์แล้ว'], [0, 'B1', 'สั่งแกว่ง 20° (500g/20cm คาบ 0.95s)'], [0, 'B1', 'แกว่งถึง 20° แล้ว รอกดเริ่ม'], [0, 'B1', 'Run#22 วิ่งไป-กลับ ×2 เปิดระบบ v 52.7 จอด 0.66'], [1, 'B1', 'I2C/5วิ: พลาด 31 ค้าง 0 (0 ms) ค่าโดด 22 MPU OK'], [0, 'B1', 'จบ Run#22: นิ่งแล้ว หยุดแกว่งที่ 2.12 s · θวิ่ง 19.6° หลังจอด 0.22°'], [2, 'B1', 'ชนลิมิตท้าย (END) ที่ x=331.2 mm — รถหยุดแล้ว'], [0, 'B1', 'Back to origin: วิ่งหา HOME...']];
+function renderLogs(){
+  const lv = +$('#lgLv .on').dataset.l, src = $('#lgSrc .on').dataset.s, q = $('#lgQ').value.trim();
+  $('#log').innerHTML = LOGS.map((l, i) => ({ l, tm:new Date(Date.now() - (LOGS.length - i) * 37000).toLocaleTimeString('th-TH', { hour12:false }) })).filter(x => (lv < 0 || x.l[0] === lv) && (!src || x.l[1] === src) && (!q || x.l[2].includes(q)))
+    .map(x => `<div class="lr l${x.l[0]}"><span class="tm">${x.tm}</span><span class="sr">${x.l[1]}</span><span class="tx">${x.l[2]}</span></div>`).join('') || '<div class="empty">ไม่มีข้อความตามตัวกรอง</div>';
+}
+['#lgLv', '#lgSrc'].forEach(s => $(s).onclick = e => { const b = e.target.closest('button'); if (!b) return; $$(s + ' button').forEach(x => x.classList.toggle('on', x === b)); renderLogs(); });
+$('#lgQ').oninput = renderLogs;
+
+// =====================================================================
+//  shell: เมนู / ย่อเมนู / tooltip / KPI
+// =====================================================================
+const PAGES = { dash:['Dashboard', 'ภาพรวมระบบ · ข้อมูลสด'], ctrl:['ควบคุมเครื่อง', 'Control Panel'], exp:['การทดลอง', 'Experiment'], ana:['วิเคราะห์ผล', 'Data Analysis'], set:['ตั้งค่าระบบ', 'System Settings'], log:['ข้อความระบบ', 'System Logs'] };
+function go(pg){
+  if (!PAGES[pg]) pg = 'dash';
+  $$('.page').forEach(p => p.classList.toggle('on', p.dataset.page === pg)); $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.page === pg));
+  $('#pgTitle').textContent = PAGES[pg][0]; $('#pgSub').textContent = PAGES[pg][1]; $('#app').classList.remove('drawer');
+  if (location.hash !== '#' + pg) history.replaceState(null, '', '#' + pg);
+  requestAnimationFrame(() => { mainG.draw(); cmpG.draw(); });
+}
+$$('.nav a').forEach(a => a.onclick = () => go(a.dataset.page));
+$('#btnCollapse').onclick = () => { $('#app').classList.toggle('mini'); localStorage.setItem('gal_mini', $('#app').classList.contains('mini') ? 1 : 0); setTimeout(() => { mainG.draw(); cmpG.draw(); }, 240); };
+if (localStorage.getItem('gal_mini') === '1') $('#app').classList.add('mini');
+$('#btnMenu').onclick = () => $('#app').classList.toggle('drawer');
+$('#stopFab').onclick = () => toast('STOP (preview: ไม่ได้ส่งคำสั่งจริง) · ตัวจริง = cmd("stop") ทันที ไม่มีถามยืนยัน');
+document.addEventListener('keydown', e => { if (e.key === 'Escape' || (e.key === ' ' && e.target === document.body)){ e.preventDefault(); $('#stopFab').click(); } });
+// โหมดเปิด/ปิด: ปุ่มบน Dashboard กับหน้าการทดลอง = ค่าเดียวกัน
+function setMode(m){ [...$$('#qMode button'), ...$$('#eMode button')].forEach(b => b.classList.toggle('on', +b.dataset.mode === m)); $('#hAs').className = 'chip ' + (m ? 'as-on' : 'as-off'); $('#hAsT').textContent = m ? 'เปิด' : 'ปิด'; }
+[...$$('#qMode button'), ...$$('#eMode button')].forEach(b => b.onclick = () => setMode(+b.dataset.mode));
+$$('[data-proxy]').forEach(b => b.onclick = () => toast('ตัวจริง: กดปุ่มเดียวกับ ' + b.dataset.proxy + ' (ใช้คำสั่งเดิม)'));
+// tooltip ลอย (กันหลุดขอบจอ)
+const tf = $('#tipFloat');
+document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if (!t){ tf.style.display = 'none'; return; } tf.textContent = t.dataset.tip; tf.style.display = 'block'; const r = t.getBoundingClientRect(), w = tf.offsetWidth, h = tf.offsetHeight; let x = r.left + r.width / 2 - w / 2, y = r.top - h - 10; if (y < 8) y = r.bottom + 10; x = Math.max(8, Math.min(innerWidth - w - 8, x)); tf.style.left = x + 'px'; tf.style.top = y + 'px'; });
+// KPI
+setInterval(() => {
+  const p = live[live.length - 1]; if (!p) return;
+  $('#tTh').innerHTML = `${fmt(p.th, 2)}<small>°</small>`; $('#tAmp').innerHTML = `${fmt(p.amp, 2)}<small>°</small>`; $('#tAmpY').innerHTML = `${fmt(p.ampy, 1)}<small>°</small>`;
+  $('#tX').innerHTML = `${fmt(p.x, 1)}<small>mm</small>`; $('#tV').innerHTML = `${fmt(p.v, 0)}<small>mm/s</small>`;
+  const st = LS.ph === 1 ? (LS.dir > 0 ? 'วิ่งไป 1/2' : 'วิ่งกลับ 2/2') : LS.ph === 2 ? 'จอดปลายราง' : 'ว่าง';
+  $('#tSt').textContent = st; $('#hSt').textContent = st; $('#kSt').className = 'kpi ' + (LS.ph ? 'c-cyan' : 'c-green');
+  $$('.sθ').forEach(e => e.innerHTML = `${fmt(p.th, 2)}<small>°</small>`); $$('.sA').forEach(e => e.innerHTML = `${fmt(p.amp, 2)}<small>°</small>`); $$('.sX').forEach(e => e.innerHTML = `${fmt(p.x, 1)}<small>mm</small>`); $$('.sS').forEach(e => e.textContent = st);
+  const span = 335, pc = v => (v + 5) / span * 100; $('#rlC').style.left = `calc(14px + (100% - 28px) * ${pc(p.x) / 100})`; $('#rlZ').style.left = `calc(14px + (100% - 28px) * ${pc(15) / 100})`; $('#rlZ').style.width = `calc((100% - 28px) * ${(310 - 15) / span})`;
+  const home = p.x < 0.5, end = p.x > 329.5; ['#hHome', '#cHome'].forEach(s => $(s).classList.toggle('on', home)); ['#hEnd', '#cEnd'].forEach(s => $(s).classList.toggle('on', end)); $('#rlH').classList.toggle('on', home); $('#rlE').classList.toggle('on', end);
+}, 100);
+window.addEventListener('resize', () => { mainG.draw(); cmpG.draw(); });
+
+renderLegends(); renderResults(); renderCmp(); renderLogs(); setMode(1);
+go(location.hash.slice(1) || 'dash');
+document.fonts && document.fonts.ready.then(() => { mainG.draw(); cmpG.draw(); });
+</script>
+</body>
+</html>

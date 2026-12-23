@@ -1,0 +1,16 @@
+# ห้ามอัปรหัส / ไฟล์ลับ
+.env
+.env.*
+*.pem
+*.key
+settings.local.json
+credentials.json
+.claude/
+
+# ไฟล์ใหญ่ / ไฟล์สร้างเอง
+*.mp4
+*.mov
+*.avi
+__pycache__/
+build/
+.pio/
