@@ -202,6 +202,7 @@
 8. สูตร `gains()` / `swing_free()` ใน `tools/sim_end.py` ต้องตรงกับ `computeGains` / `planSwingFree` ใน Board 1
 9. ข้อความ log ภาษาไทยส่งผ่าน `LogPayload` ซึ่งยาวจำกัด และมี `utf8Trim` ตัดตัวอักษรที่ขาดครึ่งตัว จึงควรเขียนให้สั้น
 10. แก้เสร็จแล้วให้อัปเดต `README.md` ด้วย (ผู้ใช้ใช้เป็นคู่มือ และเอาไปเขียนรายงานบทที่ 3)
+11. **แบ็กอัป GitHub ทุกครั้งที่แก้อะไรใหม่** (ผู้ใช้สั่ง 2026-12-23): `python export_github.py` (ตัดรหัส Wi-Fi + เช็กซ้ำ ถ้า exit ≠ 0 ห้าม push) → ใน `Downloads\gantry-anti-sway-github` สั่ง `git add -A` / `git commit` / `git push` · repo **Private** `graphicq21/gantry-anti-sway-` (main) · git อยู่ที่ `C:\Program Files\Git\cmd\git.exe` · ถ้า push ขอล็อกอิน ให้รันใน Terminal panel ของผู้ใช้ (shell ของ Claude เปิดหน้าต่างล็อกอินไม่ได้)
 
 ## วิธีเช็กงาน
 - **คอมไพล์**: ในเครื่องมี PlatformIO อยู่ที่ `%USERPROFILE%\.platformio\penv\Scripts\pio.exe`
