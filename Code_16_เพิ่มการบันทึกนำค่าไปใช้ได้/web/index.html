@@ -1994,6 +1994,8 @@ function traceNew(R){
 }
 function traceSave(R){ if (!TR.db || !R || !R.pts || !R.pts.length) return; try { TR.db.transaction('runs', 'readwrite').objectStore('runs').put(R); } catch(e){} }
 function traceDel(key){ if (!TR.db) return; try { TR.db.transaction('runs', 'readwrite').objectStore('runs').delete(key); } catch(e){} }
+// นาฬิกาบอร์ดช้ากว่าเบราว์เซอร์ได้ถึง ~10 วิ (ตั้งจากคำขอแรกที่อาจค้างอยู่ในเน็ต) → รอบสั้น ๆ กราฟเลย "เริ่มหลังผล" ได้ (เจอจริง 24/12: ช้า 7 วิ Run#1 กราฟหาย)
+const EP_SLACK = 20;
 function traceOf(r){
   // Code_16: กราฟที่ "ผูก" กับผลนี้แล้วมาก่อน (ผูกครั้งเดียวตอนผลรอบนั้นเข้ามา จำไว้ข้ามการรีเฟรช) · ยังไม่ผูก = เดาแบบเข้มขึ้น:
   //   Run# + โหมดตรงกัน + กราฟเริ่มก่อนผลถูกบันทึก + เวลาจบใกล้กัน · ผลที่ไม่มีเวลา (ep = 0) ไม่จับคู่กราฟ (Run# เริ่มนับใหม่ทุกครั้ง Board1 บูต → เดาผิดรอบได้)
@@ -2003,7 +2005,7 @@ function traceOf(r){
   for (const t of TR.list){
     if (!t.pts || !t.pts.length) continue;
     const tu = trUid(t); if (tu){ if (tu === u) return t; continue; }
-    if (t.id !== r.run || (t.mode !== undefined && r.mode !== undefined && +t.mode !== +r.mode) || t.wall0 > r.ep + 5) continue;
+    if (t.id !== r.run || (t.mode !== undefined && r.mode !== undefined && +t.mode !== +r.mode) || t.wall0 > r.ep + EP_SLACK) continue;
     const d = Math.abs((t.wall1 || t.wall0) - r.ep); if (d < bd){ bd = d; best = t; }
   }
   return best && bd < 900 ? best : null;

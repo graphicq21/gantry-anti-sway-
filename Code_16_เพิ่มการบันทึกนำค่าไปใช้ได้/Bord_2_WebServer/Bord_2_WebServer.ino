@@ -674,9 +674,11 @@ void handleRoot() {
 void handleState() {
   uint32_t since = strtoul(arg("since").c_str(), nullptr, 10);
   uint32_t logSince = strtoul(arg("log").c_str(), nullptr, 10);
-  if (!epochBase && hasArg("ts")) {
-    uint32_t ts = strtoul(arg("ts").c_str(), nullptr, 10);
-    if (ts > 1600000000UL) epochBase = ts - millis() / 1000;
+  // คำขอที่ค้างในเน็ตนานทำให้เวลาที่ได้ "ช้า" ได้อย่างเดียว (เคยช้า 7 วิ) → คำขอถัดไปที่ใหม่กว่าเล็กน้อย = ใกล้เวลาจริงกว่า ขยับตาม
+  //   ต่างเกิน 30 วิ = เครื่องอื่นที่นาฬิกาไม่ตรงกัน ไม่เชื่อ
+  if (hasArg("ts")) {
+    uint32_t ts = strtoul(arg("ts").c_str(), nullptr, 10), base = ts - millis() / 1000;
+    if (ts > 1600000000UL && (!epochBase || (base > epochBase && base - epochBase < 30))) epochBase = base;
   }
   String o; o.reserve(12000);
   int rssi2 = nlUp() ? (int)nlRssi : 0;                          // netlink วัดให้ทุก 1 วิ (ไม่ต้องถามไดรเวอร์ทุกครั้ง)
