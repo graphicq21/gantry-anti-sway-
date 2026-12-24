@@ -2,6 +2,7 @@
 """
 ก๊อปโปรเจกต์ไปโฟลเดอร์สำหรับอัป GitHub แบบ "ตัดรหัสออก"
   - ลบชื่อ/รหัส Wi-Fi บ้าน (NET_SSID / NET_PASS ใน protocol.h) ทุกเวอร์ชัน
+  - IP ของบอร์ดในวง Wi-Fi บ้าน → 192.168.1.x (เว้นเลขสมมติที่หน้า demo ใช้)
   - ข้ามวิดีโอ (.mp4 ฯลฯ), .env, ไฟล์กุญแจ, .claude/
   - เช็กซ้ำทุกไฟล์ (รวมข้างใน .docx) ว่าไม่มีรหัสหลุด ถ้าเจอ = หยุด ไม่ให้อัป
 
@@ -32,6 +33,8 @@ SKIP_NAMES = {"settings.local.json", "credentials.json"}
 TEXT_EXT = {".h", ".ino", ".md", ".py", ".html", ".js", ".css", ".json", ".txt", ".csv", ".ini", ".cpp", ".c"}
 
 RE_DEF = re.compile(r'(#define\s+(NET_SSID|NET_PASS)\s+)"([^"]*)"')
+# IP จริงในบ้าน → 192.168.1.x (.10 .23 .50 = เลขสมมติในหน้า demo / ตัวอย่างในโค้ด ไม่ต้องตัด)
+RE_LAN = re.compile(r'\b192\.168\.1\.(?!(?:10|23|50)\b)\d{1,3}\b')
 
 GITIGNORE = """# ห้ามอัปรหัส / ไฟล์ลับ
 .env
@@ -132,6 +135,7 @@ def main():
             for v in vals:
                 kind = "PASS" if ("NET_PASS", v) in secrets else "SSID"
                 t = t.replace(v, f"<WIFI_{kind}>")
+            t = RE_LAN.sub("192.168.1.x", t)
             if t != t0:
                 n_red += 1
             with open(out, "wb") as fh:
@@ -160,6 +164,9 @@ def main():
             if skip_file(f):
                 print("!! ไฟล์ต้องห้ามหลุดมา:", os.path.relpath(p, DST))
                 bad += 1
+            if os.path.splitext(f)[1].lower() in TEXT_EXT and RE_LAN.search(blobs[0].decode("utf-8", errors="ignore")):
+                print("!! เจอ IP ในบ้านใน:", os.path.relpath(p, DST))
+                bad += 1
             for b in blobs:
                 for nd in needles:
                     if nd in b:
@@ -169,7 +176,7 @@ def main():
     if bad:
         print(f"ไม่ผ่าน: เจอปัญหา {bad} จุด ห้าม push")
         sys.exit(2)
-    print("ผ่าน: ไม่มีรหัส Wi-Fi / ไฟล์ลับในโฟลเดอร์ปลายทาง")
+    print("ผ่าน: ไม่มีรหัส Wi-Fi / IP ในบ้าน / ไฟล์ลับในโฟลเดอร์ปลายทาง")
 
 
 if __name__ == "__main__":
