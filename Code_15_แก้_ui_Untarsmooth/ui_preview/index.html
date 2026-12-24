@@ -422,9 +422,9 @@ td.mu{color:var(--tx3)}
           <span class="dot ok" id="dConn"></span><span>เชื่อมต่อ</span><b>ปกติ</b>
           <div class="pop">
             <div class="pr"><span class="dot ok"></span><div><b>เว็บ</b> เชื่อมต่อ · ตอบ 58 ms<br><span class="mini-note">(#pWeb เดิม)</span></div></div>
-            <div class="pr"><span class="dot ok"></span><div><b>Board1</b> ออนไลน์ · 192.168.1.98</div></div>
+            <div class="pr"><span class="dot ok"></span><div><b>Board1</b> ออนไลน์ · 192.168.1.x</div></div>
             <div class="pr"><span class="dot ok"></span><div><b>สัญญาณ</b> หาย 0.0% · B1 −52 dBm</div></div>
-            <div class="pr"><span class="dot ok"></span><div><b>Wi-Fi</b> เราเตอร์ · B2 192.168.1.99 −58 dBm</div></div>
+            <div class="pr"><span class="dot ok"></span><div><b>Wi-Fi</b> เราเตอร์ · B2 192.168.1.x −58 dBm</div></div>
             <div class="mini-note">ข้อความชุดเดียวกับ 4 ป้ายเดิม แค่ย้ายมารวมไว้ที่นี่ · จุดสีบนป้าย = ตัวที่แย่สุด</div>
           </div>
         </div>
@@ -675,7 +675,7 @@ td.mu{color:var(--tx3)}
             <div class="tw" style="max-height:300px"><table class="one" id="tblGain"></table></div>
           </div>
           <div class="card"><div class="card-h"><span class="hi" style="--ac:var(--cyan)"><svg class="ic"><use href="#i-wifi"/></svg></span><div><h2>การสื่อสาร</h2><span class="sub">System Communication (อ่านอย่างเดียว)</span></div></div>
-            <div class="kv-list"><div class="r"><span>เว็บ</span><b><span class="dot ok" style="display:inline-block;margin-right:6px"></span>เชื่อมต่อ 58 ms</b></div><div class="r"><span>Board1</span><b>ออนไลน์ · 192.168.1.98</b></div><div class="r"><span>สัญญาณ</span><b>หาย 0.0% · −52 dBm</b></div><div class="r"><span>Wi-Fi</span><b>เราเตอร์ · −58 dBm</b></div></div>
+            <div class="kv-list"><div class="r"><span>เว็บ</span><b><span class="dot ok" style="display:inline-block;margin-right:6px"></span>เชื่อมต่อ 58 ms</b></div><div class="r"><span>Board1</span><b>ออนไลน์ · 192.168.1.x</b></div><div class="r"><span>สัญญาณ</span><b>หาย 0.0% · −52 dBm</b></div><div class="r"><span>Wi-Fi</span><b>เราเตอร์ · −58 dBm</b></div></div>
             <p class="hint">ตั้ง Wi-Fi อยู่ในเฟิร์มแวร์ (protocol.h) ไม่ได้แก้จากเว็บ</p>
           </div>
           <div class="card"><div class="card-h"><span class="hi" style="--ac:var(--green)"><svg class="ic"><use href="#i-flask"/></svg></span><div><h2>ค่าการทดลอง</h2><span class="sub">Experiment Parameters</span></div></div>
@@ -1216,7 +1216,7 @@ $('#btnClear').onclick = () => toast('ตัวจริง: ถามยืน�
   $('#tblGain').innerHTML = `<thead><tr class="c"><th class="l">มวล</th><th class="l">เชือก</th><th>คาบแกว่ง<small>s</small></th><th>ยาวจริง<small>mm</small></th><th>K1</th><th>K2</th><th>K3</th><th>K4</th><th class="l">ที่มา</th></tr></thead><tbody>${rows}</tbody>`; })();
 
 // logs (ตัวอย่าง)
-const LOGS = [[0, 'B2', 'Board2 บูตเพราะ: ไฟเข้าใหม่'], [0, 'B1', 'B1 192.168.1.98 คุยกับ B2 192.168.1.99 ได้แล้ว'], [0, 'B1', 'MPU6050 OK · คาลิเบรตไจโรแล้ว bias −0.08 °/s'], [0, 'B1', 'Back to origin: เจอ HOME ตั้งศูนย์แล้ว'], [0, 'B1', 'สั่งแกว่ง 20° (500g/20cm คาบ 0.95s)'], [0, 'B1', 'แกว่งถึง 20° แล้ว รอกดเริ่ม'], [0, 'B1', 'Run#22 วิ่งไป-กลับ ×2 เปิดระบบ v 52.7 จอด 0.66'], [1, 'B1', 'I2C/5วิ: พลาด 31 ค้าง 0 (0 ms) ค่าโดด 22 MPU OK'], [0, 'B1', 'จบ Run#22: นิ่งแล้ว หยุดแกว่งที่ 2.12 s · θวิ่ง 19.6° หลังจอด 0.22°'], [2, 'B1', 'ชนลิมิตท้าย (END) ที่ x=331.2 mm — รถหยุดแล้ว'], [0, 'B1', 'Back to origin: วิ่งหา HOME...']];
+const LOGS = [[0, 'B2', 'Board2 บูตเพราะ: ไฟเข้าใหม่'], [0, 'B1', 'B1 192.168.1.x คุยกับ B2 192.168.1.x ได้แล้ว'], [0, 'B1', 'MPU6050 OK · คาลิเบรตไจโรแล้ว bias −0.08 °/s'], [0, 'B1', 'Back to origin: เจอ HOME ตั้งศูนย์แล้ว'], [0, 'B1', 'สั่งแกว่ง 20° (500g/20cm คาบ 0.95s)'], [0, 'B1', 'แกว่งถึง 20° แล้ว รอกดเริ่ม'], [0, 'B1', 'Run#22 วิ่งไป-กลับ ×2 เปิดระบบ v 52.7 จอด 0.66'], [1, 'B1', 'I2C/5วิ: พลาด 31 ค้าง 0 (0 ms) ค่าโดด 22 MPU OK'], [0, 'B1', 'จบ Run#22: นิ่งแล้ว หยุดแกว่งที่ 2.12 s · θวิ่ง 19.6° หลังจอด 0.22°'], [2, 'B1', 'ชนลิมิตท้าย (END) ที่ x=331.2 mm — รถหยุดแล้ว'], [0, 'B1', 'Back to origin: วิ่งหา HOME...']];
 function renderLogs(){
   const lv = +$('#lgLv .on').dataset.l, src = $('#lgSrc .on').dataset.s, q = $('#lgQ').value.trim();
   $('#log').innerHTML = LOGS.map((l, i) => ({ l, tm:new Date(Date.now() - (LOGS.length - i) * 37000).toLocaleTimeString('th-TH', { hour12:false }) })).filter(x => (lv < 0 || x.l[0] === lv) && (!src || x.l[1] === src) && (!q || x.l[2].includes(q)))
