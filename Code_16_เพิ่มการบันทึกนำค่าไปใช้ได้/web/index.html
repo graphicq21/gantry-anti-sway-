@@ -2662,7 +2662,7 @@ async function ghTest(){
   } catch(e){ hint.innerHTML = `<b class="bad">✗ ${escH(e.message)}</b>` + ghHintOrigin(); }
   finally { $('#ghTest').disabled = false; }
 }
-const ghHintOrigin = () => `<br>ที่อยู่เว็บนี้: <b>${escH(location.host)}</b> — token, กราฟที่เก็บในเบราว์เซอร์ และสถานะการส่ง แยกตามที่อยู่เว็บ (192.168.1.99 / gantry.local / 192.168.4.1 นับเป็นคนละที่) เปิดด้วยที่อยู่เดิมตลอดจะง่ายสุด`;
+const ghHintOrigin = () => `<br>ที่อยู่เว็บนี้: <b>${escH(location.host)}</b> — token, กราฟที่เก็บในเบราว์เซอร์ และสถานะการส่ง แยกตามที่อยู่เว็บ (192.168.1.x / gantry.local / 192.168.4.1 นับเป็นคนละที่) เปิดด้วยที่อยู่เดิมตลอดจะง่ายสุด`;
 function ghFill(){ const c = ghCfg(); $('#ghRepo').value = c.repo; $('#ghBranch').value = c.branch; $('#ghFw').value = c.fw; $('#ghTok').value = c.token; $('#ghAuto').checked = !!+c.auto;
   $('#ghHint').innerHTML = (GH_API ? '' : '<b class="bad">โหมด demo:</b> ช่องในการ์ดนี้แยกจากหน้าจริง และส่ง GitHub จริงไม่ได้') + ghHintOrigin(); }
 $('#ghRepo').addEventListener('change', () => { ghSet({ repo:$('#ghRepo').value.trim() }); ghErr = ''; ghRender(); });
