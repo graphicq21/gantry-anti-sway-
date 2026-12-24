@@ -7,13 +7,15 @@
 
 วิธีใช้ (อัปเดตขึ้น GitHub รอบถัดไป):
     python export_github.py
-    cd ..\\gantry-anti-sway-github
+    cd gantry-anti-sway-github
     git add -A
     git commit -m "อัปเดต"
     git push
 
 ไฟล์ในเครื่อง (โฟลเดอร์โปรเจกต์นี้) ไม่ถูกแก้เลย รหัส Wi-Fi ยังอยู่ครบ อัปโหลดบอร์ดได้ตามเดิม
 สคริปต์นี้ไม่พิมพ์รหัสออกจอ บอกแค่จำนวนที่เจอ
+
+โฟลเดอร์ gantry-anti-sway-github วางไว้ในโฟลเดอร์โปรเจกต์นี้ หรือข้าง ๆ กันก็ได้ (หาให้เอง)
 """
 import os
 import re
@@ -22,7 +24,7 @@ import sys
 import zipfile
 
 SRC = os.path.dirname(os.path.abspath(__file__))
-DST = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(SRC), "gantry-anti-sway-github")
+REPO_DIR = "gantry-anti-sway-github"
 
 SKIP_DIRS = {".claude", ".git", "__pycache__", "build", ".pio"}
 SKIP_EXT = {".mp4", ".mov", ".avi", ".mkv", ".pem", ".key", ".p12", ".pfx"}
@@ -50,6 +52,26 @@ build/
 """
 
 
+def is_clone(d):
+    return os.path.exists(os.path.join(d, ".git"))
+
+
+def find_dst():
+    if len(sys.argv) > 1:
+        dst = os.path.abspath(sys.argv[1])
+    else:
+        cand = [os.path.join(b, REPO_DIR) for b in (SRC, os.path.dirname(SRC))]
+        dst = next((c for c in cand if is_clone(c)), None)
+        if dst is None:
+            sys.exit(f"ไม่เจอโฟลเดอร์ {REPO_DIR} (ที่มี .git) ทั้งในโฟลเดอร์โปรเจกต์และข้าง ๆ กัน"
+                     " → ย้ายกลับมา หรือสั่ง python export_github.py <ที่อยู่โฟลเดอร์>")
+    # ปลายทางจะถูกล้างก่อนก๊อป → ห้ามเป็นตัวโปรเจกต์เอง (เช่น เผลอรันสคริปต์ตัวที่อยู่ใน repo) หรือโฟลเดอร์ที่ครอบโปรเจกต์
+    s, t = (os.path.normcase(os.path.realpath(x)) for x in (SRC, dst))
+    if s == t or s.startswith(t.rstrip(os.sep) + os.sep):
+        sys.exit("หยุด: ปลายทางคือโฟลเดอร์ต้นฉบับเอง ให้รัน export_github.py ตัวที่อยู่ในโฟลเดอร์โปรเจกต์")
+    return dst
+
+
 def skip_file(name):
     low = name.lower()
     if low in SKIP_NAMES or low == ".env" or low.startswith(".env."):
@@ -59,7 +81,8 @@ def skip_file(name):
 
 def walk(root):
     for d, dirs, files in os.walk(root):
-        dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+        # ข้ามโฟลเดอร์ที่เป็น git repo ซ้อนอยู่ข้างใน (เช่น gantry-anti-sway-github เอง) ไม่งั้นก๊อปตัวเองซ้อนกัน
+        dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not is_clone(os.path.join(d, x))]
         for f in files:
             if not skip_file(f):
                 yield os.path.join(d, f)
@@ -79,6 +102,8 @@ def collect_secrets():
 def main():
     if hasattr(sys.stdout, 'reconfigure'):          # คอนโซลบางตัว (Git Bash) ไม่ใช่ UTF-8 → พิมพ์ไทยแล้วพัง
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+        sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+    DST = find_dst()
     secrets = collect_secrets()
     vals = sorted({v for _, v in secrets}, key=len, reverse=True)
     print(f"เจอค่า Wi-Fi ที่ต้องตัด {len(secrets)} ค่า (ไม่แสดงค่า)")
