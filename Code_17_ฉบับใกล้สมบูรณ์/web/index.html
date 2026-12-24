@@ -764,7 +764,7 @@ label.chk{flex-direction:row}
             <div class="f3">
               <label class="fld"><span class="lb">repo เก็บข้อมูล <span class="info" data-tip="ชื่อผู้ใช้/ชื่อ repo บน GitHub ที่ใช้เก็บข้อมูลการทดลอง (แนะนำให้เป็น Private)">i</span></span><input id="ghRepo" spellcheck="false" autocomplete="off" placeholder="ชื่อผู้ใช้/ชื่อ repo"></label>
               <label class="fld"><span class="lb">branch</span><input id="ghBranch" spellcheck="false" autocomplete="off" placeholder="main"></label>
-              <label class="fld"><span class="lb">เฟิร์มแวร์ Board1 ที่ใช้อยู่ <span class="info" data-tip="ชื่อนี้ติดไปกับข้อมูลทุกรอบ (ใช้แยกข้อมูลแต่ละเวอร์ชันตอนวิเคราะห์) · Board1 รุ่น Code_17 ขึ้นไปบอกชื่อมาเองตอนต่อกับ Board2 หน้าเว็บที่เปิดอยู่จะเติมช่องนี้ให้ · Board1 รุ่นเก่า (Test_14 ลงไป) ไม่ได้บอก ต้องพิมพ์เอง">i</span></span><input id="ghFw" spellcheck="false" autocomplete="off" placeholder="เช่น Code_17"></label>
+              <label class="fld"><span class="lb">เฟิร์มแวร์ Board1 ที่ใช้อยู่ <span class="info" data-tip="ชื่อนี้ติดไปกับข้อมูลทุกรอบ (ใช้แยกข้อมูลแต่ละเวอร์ชันตอนวิเคราะห์) · Board1 รุ่น Code_17 ขึ้นไปบอกชื่อมาเองตอนต่อกับ Board2 และทุกครั้งที่เริ่มรอบ ไม่ต้องพิมพ์ · รุ่นเก่า (Test_14 ลงไป) ไม่ได้บอก ต้องพิมพ์เอง ถ้าเว้นว่างไว้ รอบนั้นจะไม่เข้าตารางผลหลัก">i</span></span><input id="ghFw" spellcheck="false" autocomplete="off" placeholder="เช่น Code_17"></label>
             </div>
             <div class="row" style="margin-top:12px;align-items:flex-end">
               <label class="fld grow"><span class="lb"><svg class="ic" style="width:15px;height:15px"><use href="#i-key"/></svg>Fine-grained token <span class="info" data-tip="รหัสที่ให้หน้านี้เขียนไฟล์ลง repo ข้างบนได้ (เขียนได้แค่ repo นี้) · เก็บในเบราว์เซอร์นี้เท่านั้น ส่งไปที่ api.github.com อย่างเดียว ไม่ส่งให้บอร์ด · วิธีสร้างอยู่ด้านล่าง">i</span></span><input id="ghTok" type="password" spellcheck="false" autocomplete="off" placeholder="github_pat_…"></label>
@@ -844,7 +844,7 @@ const store = { get(k, d){ try { const v = localStorage.getItem('gal_'+k); retur
 let lastIdx = 0, lastLog = 0, boot = null, rv = -1, fails = 0, lastState = null;
 let live = [];                       // ข้อมูลสด 20 วิล่าสุด
 const runs = new Map();              // runId → {id, mode, mass, rope, trial, dist, pts:[]}
-let curRun = null, view = 'live', results = [], cfg = null, cmpSel = new Set(store.get('cmp2', []));   // Code_15: เก็บรหัสกราฟ (เลข Run# ซ้ำได้หลัง Board1 รีบูต)
+let curRun = null, runT = 0, runOver = false, view = 'live', results = [], cfg = null, cmpSel = new Set(store.get('cmp2', []));   // Code_15: เก็บรหัสกราฟ (เลข Run# ซ้ำได้หลัง Board1 รีบูต)
 let pendingParams = null, mode = store.get('mode', 0), drawQueued = false, curX = 0, zeroOk = false;
 if (store.get('ver', 0) < 4){ ['fVmax', 'fAmax', 'fTout'].forEach(k => { try { localStorage.removeItem('gal_' + k); } catch(e){} }); store.set('ver', 4); }  // v6: ค่าเริ่มต้นของแบบไป-กลับ
 const limOn = () => !!(cfg && +cfg.lim);
@@ -919,18 +919,22 @@ function escH(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'
 
 function onState(j){
   if (boot !== j.boot){ if (boot !== null){ live = []; toast('Board2 รีสตาร์ท'); } boot = j.boot; lastIdx = 0; lastLog = 0; }
+  for (const l of j.logs) if (l[2]) fwFromLog(l[3], j.boot, l[0]);   // Code_17: อ่านชื่อเฟิร์มแวร์จาก log ก่อนจุดข้อมูล → รอบที่เริ่มในชุดเดียวกันได้ป้ายถูก
   if (j.gap) live.push(null);
   for (const s of j.s){
     const p = { idx:s[0], t:s[1]/1000, run:s[2], rt:s[3], x:s[4], v:s[5], th:s[6], om:s[7], amp:s[8], a:s[9], st:s[10], mode:s[11], fl:s[12], leg:s[16] || 0, thy:s[17] || 0, ampy:s[18] || 0 };
     live.push(p);
+    if (curRun && (p.t < runT - 1 || !p.run && p.t > runT)) runOver = true;   // Code_17: รอบจบแล้ว หรือ Board1 เปิดใหม่ (เวลาถอยหลัง) → เจอเลขเดิมอีก = รอบใหม่ ไม่ต่อกราฟเดิม
     if (p.run > 0){
-      if (!curRun || curRun.id !== p.run){
+      if (!curRun || curRun.id !== p.run || runOver){
+        runOver = false;
         const pp = pendingParams || {};
         curRun = { id:p.run, mode:p.mode, damp:!!+pp.damp, mass:+pp.mass||0, rope:+pp.rope||0, trial:+pp.trial||0, trips:+pp.trips||0, ends:pp.ends, tgt:pp.tgt, thr:+pp.thr||1, pts:[] };
         runs.set(p.run, curRun); traceNew(curRun);   // Code_15: เก็บกราฟรอบนี้ไว้ในเบราว์เซอร์
         if (runs.size > 30) runs.delete(runs.keys().next().value);
         setView('run');
       }
+      runT = p.t;
       if (p.st === 4 || p.st === 5){ if (!curRun.pts.length) curRun.x0 = p.x; curRun.pts.push(p); }
     }
   }
@@ -1005,7 +1009,6 @@ function onState(j){
     d.innerHTML = `<span class="tm">${tm2}</span><span class="sr">${l[2] ? 'B1' : 'B2'}</span><span class="tx"></span>`; d.querySelector('.tx').textContent = l[3];
     const box = $('#log'); box.appendChild(d); while (box.children.length > 150) box.firstChild.remove(); logAdded(d);
     if (l[1] >= 1) toast((l[1] === 2 ? '⛔ ' : '⚠ ') + l[3], 3500);
-    if (l[2]) fwFromLog(l[3]);   // Code_17: Board1 บอกชื่อเฟิร์มแวร์มาตอนต่อกัน
   }
   if (j.rv !== rv){ rv = j.rv; loadResults(); }
   if (j.cv && cfg && +cfg.cv !== j.cv && cvAsked !== j.cv){ cvAsked = j.cv; loadCfg(); }   // บอร์ดวัดค่าใหม่/เครื่องอื่นแก้ค่าตั้ง → โหลดมาโชว์
@@ -1443,7 +1446,7 @@ const Demo = (() => {
     D.shu = { A:P.A, B:P.B, Tp:P.Tp, dwell:P.dwell, legs:2*P.trips, leg:0, parked:false, t0:0, end:1e9, x0:P.A, firstB:true, goNow:!+Q.wait };
     D.tgt = P.A; D.K = gains(D.pl, D.wn, C.z1, C.wc, C.z2);
     D.runId++; D.m = { mm:0, ma:0, bad:0, ov:0, ac:0, A1:-1, t1:0, a0:D.amp, ls:-1 }; D.wait = D.tick; D.still = 0;
-    log(0, `Run#${D.runId} ไป-กลับ ${P.trips} รอบ ${+Q.mode ? 'เปิดระบบ' : 'ปิดระบบ'} ${P.A.toFixed(0)}↔${P.B.toFixed(0)} mm v${P.v.toFixed(1)} จอด${P.dwell.toFixed(2)}s`);
+    log(0, `Run#${D.runId} fw=${WEB_BUILD} ไป-กลับ ${P.trips} รอบ ${+Q.mode ? 'เปิดระบบ' : 'ปิดระบบ'} ${P.A.toFixed(0)}↔${P.B.toFixed(0)} mm v${P.v.toFixed(1)} จอด${P.dwell.toFixed(2)}s`);
     log(0, `${D.mass}g/${D.rope/10}cm คาบ ${P.Tp.toFixed(3)}s K=${D.K.k1.toFixed(1)},${D.K.k2.toFixed(1)},${D.K.k3.toFixed(1)},${D.K.k4.toFixed(2)}`);
     let goTo = P.A;                                     // ออกตัวจากไหน (แกว่งอยู่ = ตรงนี้ / ชิดปลายราง = กลางราง)
     if (!+Q.wait && D.amp >= SWING_GO){
@@ -1480,7 +1483,7 @@ const Demo = (() => {
   // ---- สั่งให้แกว่ง / เช็กลูกตุ้ม (ตรงกับ beginShake / startCheck / swingPump ใน Board1) ----
   //  ของจริงหาคาบ + ความยาว + ทิศ MPU จากไจโร 3 แกนด้วย least squares (SwingIdent) · demo รู้คำตอบอยู่แล้ว → แค่รอให้นานเท่าของจริง (3 วิ · Code_17) แล้วใช้ค่าจริง
   function beginShake(){
-    const S = D.sw, know = D.pdOk || !+D.cfg.auto, a0 = know ? D.amp : Math.hypot(D.th*57.29578, D.om*57.29578/D.wn); S.ph = 1; S.t0 = D.tick; S.V = 0; S.lam = .05; S.okT = 0; S.still = a0 < 1.5; S.calm = false; S.cT = 0; S.idDone = know;
+    const S = D.sw, know = D.pdOk || !+D.cfg.auto, a0 = know ? D.amp : Math.hypot(D.th*57.29578, D.om*57.29578/D.wn); S.ph = 1; S.t0 = S.tI = D.tick; S.V = 0; S.lam = .05; S.okT = 0; S.still = a0 < 1.5; S.calm = false; S.cT = 0; S.idDone = know;
     S.wo = D.wn*bigF(a0); S.psi = S.still || !know ? Math.PI/2 : Math.atan2(D.thm, D.omD/D.wn); S.exT = a0/57.29578; S.exO = 0; S.tTr = know ? -1e9 : D.tick;
     S.ef = 0; S.af = a0;
   }
@@ -1515,7 +1518,7 @@ const Demo = (() => {
     if (auto && !S.idDone){ if (S.still){ if (A < 5) want = Math.max(want, 2*L*d2r*2.5); } else { vTop = vMax; dv *= 4; want = Math.floor(tP*S.wo/(2*Math.PI)) % 2 ? -.6*vMax : .6*vMax; } }
     want = Math.max(-vTop, Math.min(vTop, want)); S.V += Math.max(-dv, Math.min(dv, want - S.V));
     setV(vTrack(-S.V*Math.sin(S.psi)*dPsi/S.wo + 5*(S.xc + S.V/S.wo*Math.cos(S.psi) - D.x)));
-    if (auto && !S.idDone && tP > (S.still ? 3 : 1.5)) swingIdentify();
+    if (auto && !S.idDone && (D.tick - S.tI)*DT > (S.still ? 3 : 1.5)){ swingIdentify(); if (S.still) S.t0 = Math.max(S.t0, D.tick - 1/DT); }   // นับจากเริ่มเขย่า (เปลี่ยนเป้ากลางทางไม่นับใหม่)
     if (trust && S.check){
       if (!S.calm && !S.still){ launch(); return; }
       if (!S.calm){ S.calm = true; S.tC = D.tick; }
@@ -1584,7 +1587,7 @@ const Demo = (() => {
     Q.vmax = vCapOf(C); Q.amax = C.alim; Q.dist = 0; Q.trips = 0; D.P = Q; D.tgt = D.x; D.shu = null; refReset(); D.gaMin = D.amp;
     D.K = gains(D.pl, D.wn, C.z1, C.wc, C.z2);
     D.runId++; D.prof = plan(D.x, D.x, 1, 1); D.m = { mm:D.amp, ma:0, bad:0, ov:0, ac:0, A1:-1, t1:0, a0:D.amp, ls:0 }; D.sh = false; D.t0 = D.tick; D.st = 5;
-    log(0, `Run#${D.runId} หยุดแกว่ง ${+Q.mode ? 'ชดเชย' : 'ไม่ชดเชย'} เริ่ม ${D.amp.toFixed(1)}° x=${D.x.toFixed(0)} คาบ ${(2*Math.PI/D.wn).toFixed(2)}s`);
+    log(0, `Run#${D.runId} fw=${WEB_BUILD} หยุดแกว่ง ${+Q.mode ? 'ชดเชย' : 'ไม่ชดเชย'} เริ่ม ${D.amp.toFixed(1)}° x=${D.x.toFixed(0)} คาบ ${(2*Math.PI/D.wn).toFixed(2)}s`);
   }
   function step(){
     D.tick++;
@@ -1676,7 +1679,7 @@ const Demo = (() => {
     }
   }
   setInterval(() => { for (let i = 0; i < 10; i++) step(); }, 20);
-  setTimeout(() => { D.th = .12; log(0, 'Board1 บูตเพราะ: ไฟเข้าใหม่ (ไฟดับ/สายหลวม/ขา EN)'); log(0, 'B1 192.168.1.23 คุยกับ B2 192.168.1.10 ได้แล้ว (โหมดจำลอง)'); D.st = 2; }, 300);
+  setTimeout(() => { D.th = .12; log(0, 'Board1 บูตเพราะ: ไฟเข้าใหม่ (ไฟดับ/สายหลวม/ขา EN)'); log(0, `B1 192.168.1.23 คุยกับ B2 192.168.1.10 ได้แล้ว (โหมดจำลอง) fw=${WEB_BUILD}`); D.st = 2; }, 300);
   function handle(path, body){
     const u = new URL(path, 'http://x'), q = Object.fromEntries(u.searchParams);
     if (u.pathname === '/api/state'){
@@ -1989,7 +1992,8 @@ function traceNew(R){
   const pp = pendingParams;
   R.cmd = pp && cmdAt && Date.now() - cmdAt < 300000 && +pp.mode === +R.mode ? JSON.parse(JSON.stringify(pp)) : null;
   if (R.cmd) cmdAt = 0;
-  R.cfg = cfgClean(cfg); R.fw = (ghCfg().fw || '').trim() || null;
+  R.cfg = cfgClean(cfg);
+  if (runFw && runFw.id === R.id){ R.fw = runFw.fw; runFw = null; } else R.fw = (ghCfg().fw || '').trim() || null;   // Code_17: บอร์ดบอกชื่อมากับ "Run#N" = ใช้ชื่อนั้น
   TR.list.push(R);
   traceEvict(R);   // Code_16: เดิมลบรอบเก่าสุดทิ้งเมื่อเกิน 150 · ตอนนี้ลบเฉพาะรอบที่ส่ง GitHub/ZIP แล้วก่อน
 }
@@ -2508,7 +2512,7 @@ $('#btnZip').onclick = async () => {
 };
 
 // ---- GitHub (REST API: git trees/commits/refs → ทุกไฟล์ของการส่ง 1 ครั้ง = 1 commit)
-const GH_DEF = { repo:'graphicq21/gantry-anti-sway-analyasis', branch:'main', token:'', auto:1, fw:'Code_17' };
+const GH_DEF = { repo:'graphicq21/gantry-anti-sway-analyasis', branch:'main', token:'', auto:1, fw:'' };   // fw ว่างไว้ก่อน: ให้ Board1 บอกเอง (เดาไว้ก่อน = ติดป้ายผิดรุ่นได้)
 const GH_KEY = DEMO ? 'gh_demo' : 'gh', LAST_KEY = GH_KEY + 'Last', EXCL_KEY = GH_KEY + 'Excl';   // demo แยกที่เก็บ → token จริงไม่ถูกโหลดในโหมด demo
 const ghCfg = () => Object.assign({}, GH_DEF, store.get(GH_KEY, {}));
 const ghSet = p => store.set(GH_KEY, Object.assign(ghCfg(), p));
@@ -2663,19 +2667,32 @@ async function ghTest(){
   } catch(e){ hint.innerHTML = `<b class="bad">✗ ${escH(e.message)}</b>` + ghHintOrigin(); }
   finally { $('#ghTest').disabled = false; }
 }
-const ghHintOrigin = () => `<br>ที่อยู่เว็บนี้: <b>${escH(location.host)}</b> — token, กราฟที่เก็บในเบราว์เซอร์ และสถานะการส่ง แยกตามที่อยู่เว็บ (192.168.1.x / gantry.local / 192.168.4.1 นับเป็นคนละที่) เปิดด้วยที่อยู่เดิมตลอดจะง่ายสุด`;
+const ghHintOrigin = () => `<br>ที่อยู่เว็บนี้: <b>${escH(location.host)}</b> — token, กราฟที่เก็บในเบราว์เซอร์ และสถานะการส่ง แยกตามที่อยู่เว็บ (เลข IP ในบ้าน / gantry.local / 192.168.4.1 นับเป็นคนละที่) เปิดด้วยที่อยู่เดิมตลอดจะง่ายสุด`;
 function ghFill(){ const c = ghCfg(); $('#ghRepo').value = c.repo; $('#ghBranch').value = c.branch; $('#ghFw').value = c.fw; $('#ghTok').value = c.token; $('#ghAuto').checked = !!+c.auto;
   $('#ghHint').innerHTML = (GH_API ? '' : '<b class="bad">โหมด demo:</b> ช่องในการ์ดนี้แยกจากหน้าจริง และส่ง GitHub จริงไม่ได้') + ghHintOrigin(); }
 $('#ghRepo').addEventListener('change', () => { ghSet({ repo:$('#ghRepo').value.trim() }); ghErr = ''; ghRender(); });
 $('#ghBranch').addEventListener('change', () => { ghSet({ branch:$('#ghBranch').value.trim() || 'main' }); ghErr = ''; ghRender(); });
 $('#ghFw').addEventListener('change', () => ghSet({ fw:$('#ghFw').value.trim() }));
-// Code_17: Board1 บอกชื่อเฟิร์มแวร์ของตัวเองใน log ตอนต่อกับ Board2 ("B1 … คุยกับ B2 … fw=Code_17") → เติมช่อง "เฟิร์มแวร์ Board1" ให้
-//   เติมเฉพาะตอนชื่อที่บอร์ดบอก "เปลี่ยนไปจากที่เคยเห็น" → ถ้าพิมพ์ชื่ออื่นทับไว้เอง log เก่าที่โหลดซ้ำจะไม่มาแก้กลับ
-function fwFromLog(t){
-  const m = /^B1 .*\bfw=([\w.-]{1,24})/.exec(t); if (!m || m[1] === ghCfg().fwSeen) return;
-  const old = ghCfg().fw; ghSet({ fwSeen:m[1], fw:m[1] }); $('#ghFw').value = m[1];
-  if (old !== m[1]) toast(`Board1 แจ้งว่าใช้เฟิร์มแวร์ ${m[1]} → ข้อมูลรอบต่อไปติดป้ายนี้ (เดิม ${old || 'ว่าง'})`, 5000);
+// Code_17: Board1 บอกชื่อเฟิร์มแวร์ของตัวเองใน log 2 จังหวะ: ตอนต่อกับ Board2 ("B1 … คุยกับ B2 … fw=Code_17") และตอนเริ่มทุกรอบ ("Run#N fw=Code_17 …")
+//   บรรทัดมี fw=  → ใช้ชื่อที่บอร์ดบอก (รอบนั้นติดป้ายตามบรรทัด "Run#N" ของตัวเองเป๊ะ ๆ)
+//   บรรทัดไม่มี fw= → Board1 รุ่นเก่า: ใช้ชื่อที่พิมพ์เอง · ถ้าชื่อในช่องเป็นชื่อที่บอร์ดรุ่นก่อนบอกไว้ (fwSeen) → ล้างทิ้ง กันติดป้ายผิดรุ่น
+//   log เก่าที่โหลดซ้ำตอนรีเฟรช / เปิดหลายแท็บ: จำบรรทัดล่าสุดที่อ่านแล้ว (fwBoot + fwId) ไม่เอามาแก้ช่องซ้ำ
+let runFw = null, fwNag = 0;                      // runFw = { id, fw } ของรอบที่บอร์ดเพิ่งประกาศเริ่ม รอจุดข้อมูลแรกของรอบนั้น
+function fwFromLog(t, bootId, id){
+  const run = /^Run#(\d+) /.exec(t); if (!run && !/^B1 \S+ คุยกับ B2 /.test(t)) return;
+  const m = /\bfw=([\w.-]{1,24})/.exec(t), c = ghCfg();
+  if (c.fwBoot !== bootId || id > c.fwId){
+    const nm = m ? m[1] : c.fw && c.fw !== c.fwSeen ? c.fw : '';
+    ghSet({ fwBoot:bootId, fwId:id, fw:nm, fwSeen:m ? nm : '' });
+    if (nm !== c.fw) $('#ghFw').value = nm;       // ไม่เปลี่ยน = ไม่แตะช่อง (อาจกำลังพิมพ์อยู่)
+    if (m && nm !== c.fw) toast(`Board1 แจ้งว่าใช้เฟิร์มแวร์ ${nm} → ข้อมูลรอบต่อไปติดป้ายนี้ (เดิม ${c.fw || 'ว่าง'})`, 5000);
+    if (!nm && Date.now() - fwNag > 60000){ fwNag = Date.now(); toast('⚠ Board1 รุ่นนี้ไม่ได้บอกชื่อเฟิร์มแวร์ → พิมพ์ชื่อเองในหน้าตั้งค่า ก่อนเก็บผล', 6000); }
+  }
+  if (!run){ runFw = null; return; }
+  const fw = m ? m[1] : (ghCfg().fw || '').trim() || null;
+  if (curRun && curRun.id === +run[1] && !runOver) curRun.fw = fw; else runFw = { id:+run[1], fw };   // จุดข้อมูลมาก่อน log ได้ → แก้ป้ายรอบที่กำลังวิ่งด้วย
 }
+addEventListener('storage', e => { if (e.key && e.key.endsWith(GH_KEY) && document.activeElement !== $('#ghFw')) $('#ghFw').value = ghCfg().fw; });   // อีกแท็บเปลี่ยนชื่อ → ช่องในแท็บนี้ตามด้วย
 $('#ghTok').addEventListener('input', () => { ghSet({ token:$('#ghTok').value.trim() }); ghErr = ''; ghRender(); });
 $('#ghAuto').addEventListener('change', () => { ghSet({ auto:$('#ghAuto').checked ? 1 : 0 }); ghRender(); if ($('#ghAuto').checked && ghPendingList().length) ghAuto(1500); });
 $('#ghShow').onclick = () => { const t = $('#ghTok'), hid = t.type === 'password'; t.type = hid ? 'text' : 'password'; $('#ghShow').textContent = hid ? 'ซ่อน' : 'แสดง'; };

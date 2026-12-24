@@ -47,9 +47,10 @@
 #include "protocol.h"
 #include "netlink.h"              // ต่อ Wi-Fi / หลุดแล้วต่อใหม่เอง (ใช้ร่วมกับ Board2)
 
-// ชื่อเฟิร์มแวร์ตัวนี้: บอกหน้าเว็บตอนต่อกับ Board2 → ติดไปกับข้อมูลทุกรอบ (ไว้แยกข้อมูลแต่ละรุ่นตอนวิเคราะห์)
+// ชื่อเฟิร์มแวร์ตัวนี้: บอกหน้าเว็บตอนต่อกับ Board2 และทุกครั้งที่เริ่มรอบ ("Run#N fw=…") → ติดไปกับข้อมูลทุกรอบ (ไว้แยกข้อมูลแต่ละรุ่นตอนวิเคราะห์)
 //   ก๊อปไปทำรุ่นใหม่เมื่อไร เปลี่ยนชื่อตรงนี้ด้วย (ใช้ได้แค่ A–Z a–z 0–9 _ . - ไม่เกิน 24 ตัว)
 constexpr char FW_NAME[] = "Code_17";
+static_assert(sizeof(FW_NAME) <= 25, "FW_NAME ยาวเกิน 24 ตัว");
 
 // ----------------------------- ขา -----------------------------------
 constexpr int PIN_SDA = 21;
@@ -1230,14 +1231,16 @@ constexpr float SWING_HOLD_S    = 20.0f;     // เลี้ยงมุมไ�
 constexpr float SWING_PUMP_MAX_S = 15.0f;    // เขย่านานเท่านี้ยังไม่ถึง = แรงไม่พอ ใช้เท่าที่ได้ (เป้าเกิน 20° บวกให้ 0.5 วิ/°)
 constexpr float CHECK_DEG       = 5.0f;      // เช็กลูกตุ้ม: เขย่าแค่นี้พอ
 constexpr float CHECK_RATE      = 2.5f;      // °/s  ระหว่างวัดต้องเขย่าให้มุมเปลี่ยนอย่างน้อยเท่านี้ (ไม่งั้นไม่มีข้อมูล)
-constexpr float CHECK_MAX_S     = 8.0f;      // นานเท่านี้ยังวัดไม่ได้ = MPU ไม่เห็นการแกว่ง
+constexpr float CHECK_MAX_S     = 11.0f;     // นานเท่านี้ยังวัดไม่ได้ = MPU ไม่เห็นการแกว่ง (ต้องพอให้ช่วงข้อมูล ID_WIN_S เลื่อนพ้นจังหวะที่โดนมือแตะ)
 // v14 (Code_17): ต้องเก็บข้อมูลนานพอก่อนเชื่อผลวัด
 //   v13 เชื่อตั้งแต่วิที่ 1.1–1.5 เพราะ "ได้ค่าใกล้กัน 2 ครั้ง" ทั้งที่ 2 ครั้งนั้นห่างกันแค่ 1/8 วิ (ข้อมูลเกือบชุดเดียวกัน ย่อมใกล้กันเสมอ)
 //   จำลองด้วยโค้ดจริง: มีแกว่งค้างตามราง 0.2–1.2° ตอนเริ่ม + มอเตอร์สั่นเข้าไจโร
 //     → ที่ 1.5 วิ ความยาวที่วัดได้คลาด 0.75–1.35 เท่า · ที่ 3 วิ เหลือ 0.92–1.13 เท่า
 //   ของจริง (24/12/2026, 100 g/15 cm): 2 ใน 10 ครั้งได้ "MPU เห็น 69% / 77%" → มุมที่บันทึกใหญ่เกินจริง 1.3–1.4 เท่า
 constexpr float ID_MIN_S        = 3.0f;      // s  เริ่มจากนิ่ง: เร็วสุดที่ยอมเชื่อผลวัด
-constexpr float ID_ODD_S        = 5.0f;      // s  ผลแปลก (MPU เห็นไม่ครบ / ความยาวไม่ตรงเชือกที่เลือก) ต้องเก็บนานเท่านี้ก่อนเชื่อ
+// ข้อมูลที่ใช้วัด = ช่วงล่าสุด 3–6 วิ: ทุก ID_WIN_S ทิ้งช่วงเก่าสุด → มือไปแตะ/จับลูกตุ้มตอนเริ่ม ข้อมูลเสียหลุดออกไปเอง ไม่ต้องกดใหม่
+constexpr int   ID_WIN_S        = 3;         // s
+constexpr float ID_ODD_S        = 6.0f;      // s  ผลแปลก (MPU เห็นไม่ครบ / ความยาวไม่ตรงเชือกที่เลือก) เชื่อได้เมื่อช่วงข้อมูลไม่รวม 3 วิแรกแล้ว
 constexpr float ID_LEN_TRUST    = 0.3f;      // เชื่อความยาวที่วัดจากการเขย่ากี่ส่วน (ที่เหลือเชื่อความยาวเชือกที่เลือก)
 constexpr float TRUST_S         = 0.4f;      // วัดเสร็จ → รอตัวประมาณมุมเข้าที่ก่อนค่อยใช้
 constexpr float SW_E_TAU        = 0.08f;     // s  v13: กรองค่าคลาดเฟส/มุม ก่อนเอาไปคุมความเร็ว (ดู swingPump)
@@ -1285,6 +1288,14 @@ struct SwingIdent {
     }
     if (keep) { uu += (double)au * au; us += au; n++; }
   }
+  // ผลรวมบวก/ลบกันได้ → ข้อมูลเฉพาะช่วงหลัง = ผลรวมตอนนี้ (a) − ผลรวมที่จดไว้ตอนเริ่มช่วง (b) · f = 0 คือจด a ไว้เฉย ๆ
+  void diff(const SwingIdent& a, const SwingIdent& b, int f) {
+    for (int i = 0; i < 3; i++) {
+      for (int j = 0; j < 6; j++) M[i][j] = a.M[i][j] - f * b.M[i][j];
+      for (int j = 0; j < 3; j++) { X[i][j] = a.X[i][j] - f * b.X[i][j]; B[i][j] = a.B[i][j] - f * b.B[i][j]; }
+    }
+    uu = a.uu - f * b.uu; us = a.us - f * b.us; n = a.n - f * b.n;
+  }
   // ตัดส่วนที่อธิบายได้ด้วยไบแอส + v'' ออกก่อน แล้วแก้หา (c, ω²) จากทั้ง 3 แกนรวมกัน
   bool solve(float& w2, float& kap, float& n0, float& n1, float& n2, float& r2) {
     if (n < 50) return false;
@@ -1322,28 +1333,29 @@ struct SwingIdent {
 };
 
 Trap    swProf;                              // ช่วงวิ่งไปกลางราง
-SwingIdent swId;
+SwingIdent swId, swSnapA, swSnapB, swWin;    // ผลรวมตั้งแต่เริ่ม, ที่จดไว้ต้นช่วง (ช่วงนี้ / ช่วงถัดไป), ช่วงล่าสุด = swId − swSnapA
 uint8_t swPhase = 0;                         // 0 = ไปกลางราง, 1 = เขย่า / เลี้ยงมุม
 float   swXc = 0, swTarget = 0;              // กลางราง, มุมเป้า
 float   swPsi = 0, swWo = 1, swV = 0;        // เฟส, ความถี่ (rad/s), แรงเขย่า (mm/s)
 float   swEf = 0, swAf = 0;                  // v13: ค่าคลาดเฟส (rad) / มุม (°) ที่กรองแล้ว
 float   swLam = 0.05f, swOkT = 0;            // อัตราที่แกว่งหายเอง (1/s), อยู่ในเกณฑ์มากี่วิแล้ว
+bool    swSkipCheck = false;                 // เพิ่งเช็กไปแล้ว ออกตัวเลย (กันวนเช็กซ้ำไม่จบ)
 bool    swReady = false, swFromStill = false, swIdDone = false, swSynced = false;
 float   swCalmT = 0;
-uint32_t swT0 = 0, swReadyTick = 0, swTrustTick = 0, swCalmTick = 0;
+uint32_t swT0 = 0, swIdT0 = 0, swReadyTick = 0, swTrustTick = 0, swCalmTick = 0;
 uint16_t swRope = 0, swMass = 0;
 float   swExTh = 0, swExOm = 0;              // ลูกตุ้มจำลองที่ถูกเขย่าเหมือนกัน (ใช้แทนมุมจริงช่วงที่ยังไม่รู้ทิศ MPU)
-float   swLastW = 0, swLastK = 0, swLastN[3] = {0, 0, 0};   // ผลวัดครั้งก่อน (ต้องได้ใกล้กัน 2 ครั้งติดถึงเชื่อ)
+float   swLastW[2] = {0, 0}, swLastK[2] = {0, 0}, swLastN[6] = {0, 0, 0, 0, 0, 0};   // ผลวัดครั้งก่อน (ต้องได้ใกล้กัน 2 ครั้งติดถึงเชื่อ)
 // ส่งให้ Board2 บันทึก/โชว์ (ดู sendNetInfo)
 volatile uint16_t idSeq = 0, idRope = 0, idMass = 0;
 volatile float    idL = 0, idLen = 0, idScale = 1;
 volatile int16_t  idAxis[3] = {10000, 0, 0};
 
 void beginShake() {
-  swPhase = 1; swT0 = tick;
+  swPhase = 1; swT0 = swIdT0 = tick;
   swV = 0; swLam = 0.05f; swOkT = 0; swCalm = false; swCalmT = 0;
-  swIdDone = swSynced = false; swLastW = swLastK = 0;
-  swId.reset();
+  swIdDone = swSynced = false; swLastW[0] = swLastW[1] = 0;
+  swId.reset(); swSnapA.reset(); swSnapB.reset(); swWin.reset();
   for (int i = 0; i < 3; i++) axN[i] = axT[i];                    // ตั้งทิศตอนนี้เป็นจุดอ้างอิงใหม่
   yawDeg = 0;
   bool  know = pdOk || !autoId();                                 // รู้ทิศ MPU แล้ว = เชื่อมุมที่เห็นได้เลย
@@ -1400,20 +1412,25 @@ void startCheck(const RunParams& p) {
   logMsg(0, "เช็กลูกตุ้ม %ug/%ucm ก่อน ~6 วิ (หาคาบ + ทิศ MPU)", swMass, swRope / 10);
 }
 
-// ดูผลวัดหลังเขย่ามาแล้ว tPump วิ · ได้ใกล้กัน 2 ครั้งติด = เชื่อ แล้วเอาไปใช้
-//   เริ่มจากนิ่ง: ดูทุก 1/2 วิ เชื่อเร็วสุดที่ ID_MIN_S (ดู swingPump) · แกว่งอยู่แล้ว: ดูทุก 1/8 วิ (ใช้แค่ทิศ MPU ต้องไว)
-void swingIdentify(float tPump) {
+// ดูผลวัดหลังเก็บข้อมูลมาแล้ว tId วิ · ได้ใกล้กัน 2 ครั้งติด = เชื่อ แล้วเอาไปใช้
+//   เริ่มจากนิ่ง: ดูทุก 1/2 วิ เชื่อเร็วสุดที่ ID_MIN_S · แกว่งอยู่แล้ว: ดูทุก 1/8 วิ (ใช้แค่ทิศ MPU ต้องออกตัวเร็ว)
+//   ดู 2 ชุดคู่กัน ชุดไหนผ่านก่อนใช้ชุดนั้น:
+//     all = false ช่วงล่าสุด 3–6 วิ → มือแตะ/จับลูกตุ้มตอนเริ่ม ข้อมูลเสียหลุดออกไปเอง
+//     all = true  ข้อมูลทั้งหมด     → มอเตอร์สั่นแรง ต้องเฉลี่ยยาว ๆ (ผลแปลกจากชุดนี้ไม่เชื่อ เพราะอาจมีช่วงที่มือจับปนอยู่)
+void swingIdentify(float tId, bool all) {
   float w2, kap, n0, n1, n2, r2;
-  if (!swId.solve(w2, kap, n0, n1, n2, r2) || r2 < 0.90f) { swLastW = 0; return; }
+  int j = all ? 1 : 0;
+  swWin.diff(swId, swSnapA, all ? 0 : 1);
+  if (!swWin.solve(w2, kap, n0, n1, n2, r2) || r2 < 0.90f) { swLastW[j] = 0; return; }
   float w = sqrtf(w2);
-  bool agree = swLastW > 0 && fabsf(w / swLastW - 1) < 0.02f && fabsf(kap / swLastK - 1) < 0.06f &&
-               n0 * swLastN[0] + n1 * swLastN[1] + n2 * swLastN[2] > 0.99f;
-  swLastW = w; swLastK = kap; swLastN[0] = n0; swLastN[1] = n1; swLastN[2] = n2;
+  bool agree = swLastW[j] > 0 && fabsf(w / swLastW[j] - 1) < 0.02f && fabsf(kap / swLastK[j] - 1) < 0.06f &&
+               n0 * swLastN[3 * j] + n1 * swLastN[3 * j + 1] + n2 * swLastN[3 * j + 2] > 0.99f;
+  swLastW[j] = w; swLastK[j] = kap; swLastN[3 * j] = n0; swLastN[3 * j + 1] = n1; swLastN[3 * j + 2] = n2;
   if (!agree) return;
   // ความยาวจริง กับ "MPU เห็นกี่ %" ได้มาเป็นก้อนเดียว (kap = k/l) → แยกด้วยความยาวเชือกที่เลือก
   float l = 1.0f / kap, k = 1, lNom = (swRope + COM_GUESS_MM) / 1000.0f, Lf = GRAV / (w * w) * 1000.0f;
   bool longer = l > 1.16f * lNom && Lf > swRope + 12.0f, shorter = l < 0.82f * lNom;
-  if (swFromStill && tPump < ID_ODD_S && (longer || shorter || l > 1.28f * lNom)) return;    // v14: ผลแปลก → เก็บข้อมูลต่อ อย่าเพิ่งเชื่อ
+  if (swFromStill && (all || tId < ID_ODD_S) && (longer || shorter || l > 1.28f * lNom)) return;    // v14: ผลแปลก → เก็บข้อมูลต่อ อย่าเพิ่งเชื่อ
   swIdDone = true;
   if (l > 1.28f * lNom && !longer) { k = constrain(lNom * kap, 0.4f, 1.0f); l = lNom; }      // เชือกถูก แต่ MPU เห็นไม่ครบ
   else if (!longer && !shorter) l = ID_LEN_TRUST * l + (1 - ID_LEN_TRUST) * lNom;            // ใกล้กัน: วัดคลาดได้ ~±8% ไม้บรรทัดแม่นกว่า → เฉลี่ยถ่วงน้ำหนัก
@@ -1445,7 +1462,7 @@ void launchPending() {                        // เขย่า/เช็กเ
   RunParams rp = swRunP;
   float v0 = vCmd, a0 = aCmd;
   goIdle();
-  startRun(rp);
+  swSkipCheck = true; startRun(rp); swSkipCheck = false;
   // v13: goIdle สั่งหยุดทันที → ออกตัวได้แล้วให้ไหลต่อจากความเร็ว/ความเร่งเดิม (ตัว S-curve ไล่ต่อเอง ไม่กระตุก)
   if (isRunState()) { applyVelocity(v0); aCmd = a0; }
 }
@@ -1454,12 +1471,16 @@ void launchPending() {                        // เขย่า/เช็กเ
 void swingPump() {
   const float d2r = DEG2RAD_F;
   bool  idm = autoId();
-  bool  trust = !idm || (pdOk && (tick - swTrustTick) * DT > TRUST_S);   // ใช้มุมจริงได้หรือยัง
-  float tPump = (tick - swT0) * DT;
+  bool  seen  = !idm || (pdOk && (tick - swTrustTick) * DT > TRUST_S);   // รู้ทิศ MPU แล้ว + ตัวประมาณมุมเข้าที่แล้ว
+  //  v14: เริ่มจากนิ่ง + ยังวัดไม่เสร็จ → เขย่าตามลูกตุ้มจำลองเสมอ แม้ชุดนี้เคยวัดไว้แล้ว
+  //       สลับก้อนน้ำหนักแล้ว MPU หมุนบนลวดไปได้ ทิศที่จำไว้ก็ใช้ไม่ได้ (หมุน ~90° = เห็น ~0° ทั้งที่แกว่งจริง)
+  //       ถ้าเชื่อมุมนั้นระหว่างวัด 3 วิ จะหยุดผิด ๆ "MPU เห็นแค่…" (จำลอง: ตั้ง 15° หมุน 90° หยุดทุกครั้ง → แก้แล้วไม่หยุดเลย)
+  bool  trust = seen && !(idm && !swIdDone && swFromStill);        // ใช้มุมจริงได้หรือยัง
+  float tPump = (tick - swT0) * DT, tId = (tick - swIdT0) * DT;    // tId = เก็บข้อมูลวัดมานานแค่ไหน (เปลี่ยนเป้ากลางทาง ไม่ต้องเริ่มนับใหม่)
   // ---- ลูกตุ้มจำลองที่ถูกเขย่าเหมือนกัน
   swExOm += (-wnNow * wnNow * swExTh - 0.1f * swExOm - aCmd * 0.001f / pdL) * DT;
   swExTh += swExOm * DT;
-  if (trust && !swSynced) { swSynced = true; swExTh = thetaDeg * d2r; swExOm = omegaDps * d2r; }   // เริ่มเชื่อมุมจริง → ตั้งตัวจำลองให้ตรงกันก่อน
+  if (seen && !swSynced) { swSynced = true; swExTh = thetaDeg * d2r; swExOm = omegaDps * d2r; }   // เริ่มเชื่อมุมจริง → ตั้งตัวจำลองให้ตรงกันก่อน
   float ex = sqrtf(swExTh * swExTh + swExOm * swExOm / (wnNow * wnNow)) / d2r;
   float A = trust ? ampDeg : ex;
   // ---- ไล่ตามเฟสจริงของลูกตุ้ม: θ = A·sin φ, θ' = A·ω·cos φ
@@ -1493,7 +1514,10 @@ void swingPump() {
   float dv = vMax * 2.0f * DT;
   if (idm && !swIdDone) {                                         // ยังวัดไม่เสร็จ ต้องเขย่าต่อ
     if (swFromStill) {
-      if (A < CHECK_DEG) want = fmaxf(want, 2 * L * d2r * CHECK_RATE);   // v14: ถึง 5° แล้วข้อมูลพอ ไม่ดันต่อ (วัดนานขึ้น เดี๋ยวแกว่งเลยเป้า)
+      float pp = 2 * L * d2r * CHECK_RATE;
+      if (A < CHECK_DEG) want = fmaxf(want, pp);                  // v14: ถึง 5° แล้วไม่ดันขึ้นต่อ (วัดนานขึ้น เดี๋ยวแกว่งเลยเป้า)
+      else if (tId > ID_MIN_S && fabsf(want) < pp)                // เกิน 3 วิยังวัดไม่ได้: รถนิ่ง = ไม่มีข้อมูลเพิ่ม → สลับเติม/ดูดทุก 1 คาบ มุมไม่โตขึ้น
+        want = ((int)(tId * swWo / (2 * PI)) % 2) ? -pp : pp;
     } else {
       // แกว่งอยู่แล้ว (แกว่งด้วยมือ): เขย่าทางเดียวตลอดจะแยกไม่ออกว่า "รถทำให้แกว่งลด" หรือ "มันหายเอง" → สลับเติม/ดูดทุก 1 คาบ
       vTop = vMax; dv *= 4.0f;
@@ -1510,15 +1534,24 @@ void swingPump() {
     for (int i = 0; i < 3; i++) q[i] = gyroV[i] - c * zHat[i];    // ตัดการบิดทิ้ง
     turnAboutWire(q, yawDeg, b);                                  // หมุนกลับไปทิศอ้างอิง (ลวดบิดระหว่างวัดก็ไม่เพี้ยน)
     swId.step(b[0] * d2r, b[1] * d2r, b[2] * d2r, vCmd * 0.001f);
-    if (swFromStill ? (tick - swT0) % (CTRL_HZ / 2) == 0 && tPump > ID_MIN_S - 0.6f      // ดูที่ 2.5, 3.0, 3.5 … วิ → เชื่อได้เร็วสุดที่ 3.0
-                    : (tick - swT0) % (CTRL_HZ / 8) == 0 && tPump > 1.0f) swingIdentify(tPump);
-    if (!swIdDone && tPump > CHECK_MAX_S) {
-      if (pdOk) swIdDone = true;                                  // เคยวัดชุดนี้ไว้แล้ว ใช้ของเดิมต่อ
+    if (swFromStill && tick != swIdT0 && (tick - swIdT0) % (ID_WIN_S * CTRL_HZ) == 0) {          // เลื่อนช่วงข้อมูล: 0–6 วิใช้ทั้งหมด, 6–9 วิใช้ตั้งแต่วิที่ 3, 9–12 ใช้ตั้งแต่วิที่ 6
+      swSnapA.diff(swSnapB, swSnapB, 0); swSnapB.diff(swId, swId, 0); if (tId > ID_WIN_S + 1) swLastW[0] = 0;
+    }
+    if (swFromStill) {
+      if ((tick - swIdT0) % (CTRL_HZ / 2) == 0 && tId > ID_MIN_S - 0.6f) {        // ดูที่ 2.5, 3.0, 3.5 … วิ → เชื่อได้เร็วสุดที่ 3.0
+        swingIdentify(tId, false);
+        if (!swIdDone && tId > 2 * ID_WIN_S - 0.6f) swingIdentify(tId, true);     // ก่อน 6 วิ 2 ชุดนี้คือข้อมูลชุดเดียวกัน
+      }
+    } else if ((tick - swIdT0) % (CTRL_HZ / 8) == 0 && tId > 1.0f) swingIdentify(tId, false);
+    if (!swIdDone && tId > CHECK_MAX_S) {
+      if (pdOk && (!swFromStill || ampDeg > 0.2f * ex)) swIdDone = true;   // เคยวัดชุดนี้ไว้แล้ว + MPU ยังเห็นการแกว่ง → ใช้ของเดิมต่อ
       else {
-        logMsg(2, "เช็กไม่ผ่าน: MPU ไม่เห็นการแกว่ง หนีบแน่นไหม");
-        beginStop(); return;
+        logMsg(2, "เช็กไม่ผ่าน: MPU หลวมหรือมีคนแตะ กดใหม่");
+        pdOk = false; beginStop(); return;
       }
     }
+    // v14: เวลา "เขย่านานสุด" เริ่มนับหลังวัดเสร็จ (วัดนานขึ้นแล้ว เดี๋ยวลูกตุ้มที่หน่วงเยอะหมดเวลาก่อนถึงเป้า)
+    if (swIdDone && swFromStill && tick - swT0 > CTRL_HZ) { swT0 = tick - CTRL_HZ; tPump = 1; }
   }
   // กันเขย่าแรงเกินทั้งที่ MPU มองไม่เห็น (ปิด "วัดเอง" แล้วตั้งแกนผิด / MPU หลุดจากลวด)
   // v10.1: เกณฑ์ 20% ทั้ง 2 โหมด (เดิมปิดวัดเองใช้ 40%) — ตัวจำลองหน่วงแค่ 0.1/s แต่ลูกตุ้มเบาของจริงหน่วง ~0.35/s ที่ 10°
@@ -1583,7 +1616,7 @@ void startDamp(const RunParams& q) {
   mStartAmp = ampDeg; mLastSwing = 0; gaMin = ampDeg; gwN = 0; gwSide = 0; gwLastA = ampDeg;
   estA1 = -1; estT1 = 0; softHit = false; runSoftHit = false;
   state = ST_RUN_SETTLE;
-  logMsg(0, "Run#%lu หยุดแกว่ง %s เริ่ม %.1f° x=%.0f คาบ %.2fs", (unsigned long)curRunId,
+  logMsg(0, "Run#%lu fw=%s หยุดแกว่ง %s เริ่ม %.1f° x=%.0f คาบ %.2fs", (unsigned long)curRunId, FW_NAME,   // หน้าเว็บอ่าน "Run#N fw=…" ไปติดป้ายรอบนี้
          runP.mode == MODE_CLOSED ? "ชดเชย" : "ไม่ชดเชย", ampDeg, x, 2.0f * PI / wnNow);
   float room = fminf(cfg.soft_max_mm - x, x - cfg.soft_min_mm);
   if (runP.mode == MODE_CLOSED && room < 40) logMsg(1, "เตือน: เหลือที่ข้างละ %.0f mm รถอาจแตะขอบ", room);
@@ -1606,7 +1639,7 @@ void startRun(const RunParams& p) {
   if (q.hold_s < 0.2f) q.hold_s = 0.2f;
   if (q.timeout_s < 3) q.timeout_s = 3;
   usePend(q.mass_g, q.rope_mm);
-  if (autoId() && (!pdOk || (pdRough && ampDeg < SH_SWING_GO_DEG))) { startCheck(p); return; }   // ก้อน/เชือกชุดนี้ยังไม่เคยเช็ก → เช็กก่อน แล้ววิ่งต่อเอง
+  if (autoId() && (!pdOk || (pdRough && ampDeg < SH_SWING_GO_DEG && !swSkipCheck))) { startCheck(p); return; }   // ก้อน/เชือกชุดนี้ยังไม่เคยเช็ก → เช็กก่อน แล้ววิ่งต่อเอง
   if (q.opts & RUN_OPT_DAMP) {                   // ไม่วิ่งตามโปรไฟล์ → ลงผลเป็นเพดาน v/a ที่ตัวชดเชยใช้ได้
     q.vmax_mms = vCap(); q.amax_mms2 = cfg.a_limit_mms2; q.trips = 0;
     startDamp(q); return;
@@ -1642,7 +1675,7 @@ void startRun(const RunParams& p) {
   mMaxMove = 0; mMaxAfter = 0; mLastBad = 0; mOvershoot = 0; mMaxAcc = 0;
   mStartAmp = ampDeg; mLastSwing = -1;
   estA1 = -1; estT1 = 0; runSoftHit = false;
-  logMsg(0, "Run#%lu ไป-กลับ %u รอบ %s %.0f↔%.0f mm v%.1f จอด%.2fs", (unsigned long)curRunId, q.trips,
+  logMsg(0, "Run#%lu fw=%s ไป-กลับ %u รอบ %s %.0f↔%.0f mm v%.1f จอด%.2fs", (unsigned long)curRunId, FW_NAME, q.trips,   // fw= อยู่หน้า ๆ: ข้อความยาวเกินก็ไม่โดนตัด
          runP.mode == MODE_CLOSED ? "เปิดระบบ" : "ปิดระบบ", A, B, q.vmax_mms, q.dwell_s);
   logMsg(0, "%ug/%ucm คาบ %.3fs K=%.1f,%.1f,%.1f,%.2f", q.mass_g, q.rope_mm / 10, Tp, K1, K2, K3, K4);
   // ออกตัวจากไหน (ดูคำอธิบายบนหัว planLeg)
