@@ -77,6 +77,8 @@ def collect_secrets():
 
 
 def main():
+    if hasattr(sys.stdout, 'reconfigure'):          # คอนโซลบางตัว (Git Bash) ไม่ใช่ UTF-8 → พิมพ์ไทยแล้วพัง
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     secrets = collect_secrets()
     vals = sorted({v for _, v in secrets}, key=len, reverse=True)
     print(f"เจอค่า Wi-Fi ที่ต้องตัด {len(secrets)} ค่า (ไม่แสดงค่า)")
